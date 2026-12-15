@@ -1,0 +1,29 @@
+# PostgreSQL 16 pour le développement local de CHIFAA (données fictives uniquement).
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Copier .env.example en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copier .env.example en .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Copier .env.example en .env}
+      # APP_ENCRYPTION_KEY n'est volontairement pas transmise : la clé ne doit pas
+      # se trouver au même endroit que les données qu'elle protège.
+      TZ: UTC
+    ports:
+      # 127.0.0.1 : la base n'est accessible que depuis cet ordinateur.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      # Exécutés dans l'ordre alphabétique, seulement si le volume est vide.
+      - ./sql:/docker-entrypoint-initdb.d:ro
+      - ./tests:/tests:ro
+    healthcheck:
+      # Via TCP : pendant l'initialisation, le serveur n'écoute pas encore sur le réseau.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  db_data:
