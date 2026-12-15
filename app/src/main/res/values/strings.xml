@@ -1,3 +1,71 @@
 <resources>
     <string name="app_name">Projet_CHIFAA</string>
+
+    <!-- Accueil -->
+    <string name="welcome_title">Bienvenue sur CHIFAA</string>
+    <string name="welcome_message">Un espace doux et bienveillant pour vous accompagner à votre rythme face au cancer du sein.</string>
+    <string name="action_create_account">Créer mon compte</string>
+    <string name="demo_notice">Version de démonstration : utilisez des données fictives. Rien n\'est envoyé ni enregistré.</string>
+
+    <!-- Parcours d'inscription -->
+    <string name="registration_title">Inscription</string>
+    <string name="registration_step">Étape %1$d sur %2$d</string>
+    <string name="action_back">Retour</string>
+    <string name="action_continue">Continuer</string>
+    <string name="action_finish">Terminer</string>
+
+    <!-- Formulaire -->
+    <string name="form_title">Faisons connaissance</string>
+    <string name="form_subtitle">Tous les champs sont obligatoires.</string>
+    <string name="label_first_name">Prénom</string>
+    <string name="label_last_name">Nom</string>
+    <string name="label_email">Adresse e-mail</string>
+    <string name="label_phone">Numéro de téléphone</string>
+    <string name="label_birth_date">Date de naissance</string>
+    <string name="label_password">Mot de passe</string>
+    <string name="label_confirmation">Confirmer le mot de passe</string>
+    <string name="helper_birth_date">Vous devez avoir au moins 18 ans.</string>
+    <string name="helper_password">12 caractères minimum, avec majuscule, minuscule, chiffre et caractère spécial.</string>
+    <string name="open_calendar">Choisir la date de naissance</string>
+
+    <!-- Erreurs -->
+    <string name="error_required">Ce champ est obligatoire.</string>
+    <string name="error_name">Utilisez seulement des lettres, espaces, tirets ou apostrophes.</string>
+    <string name="error_email">Adresse invalide. Exemple : nom@exemple.com</string>
+    <string name="error_phone">Numéro invalide : 8 à 15 chiffres, avec un + si besoin.</string>
+    <string name="error_birth_date">Cette date de naissance n\'est pas valide.</string>
+    <string name="error_underage">L\'inscription est réservée aux personnes de 18 ans et plus.</string>
+    <string name="error_password">Il faut 12 caractères minimum, avec majuscule, minuscule, chiffre et caractère spécial.</string>
+    <string name="error_confirmation">Les deux mots de passe sont différents.</string>
+
+    <!-- Consentements.
+         TEXTES PROVISOIRES : à faire valider par une personne compétente en protection
+         des données avant toute utilisation réelle. -->
+    <string name="consent_intro">Ce choix vous appartient. Prenez le temps de lire.</string>
+    <string name="consent_accept">Accepter</string>
+    <string name="consent_refuse">Refuser</string>
+    <string name="consent_refusal_heading">Si vous refusez</string>
+
+    <string name="consent_personal_title">Données personnelles</string>
+    <string name="consent_personal_description">Acceptez-vous que CHIFAA utilise votre nom, votre adresse e-mail, votre téléphone et votre date de naissance pour créer et gérer votre compte ?</string>
+    <string name="consent_personal_refusal">Votre compte ne pourra pas être créé, car il a besoin de ces informations.</string>
+
+    <string name="consent_health_title">Données de santé</string>
+    <string name="consent_health_description">Acceptez-vous que CHIFAA utilise les informations de santé que vous choisirez de partager plus tard, pour personnaliser votre accompagnement ? Aucune information de santé ne vous est demandée aujourd\'hui.</string>
+    <string name="consent_health_refusal">Ce refus n\'empêche pas la création du compte. Les fonctions qui utilisent des données de santé resteront désactivées.</string>
+
+    <string name="consent_notifications_title">Notifications</string>
+    <string name="consent_notifications_description">Acceptez-vous de recevoir des notifications de CHIFAA, comme des rappels ou des messages de soutien ?</string>
+    <string name="consent_notifications_refusal">Ce refus n\'empêche pas la création du compte. Vous ne recevrez aucune notification.</string>
+
+    <!-- Résultat -->
+    <string name="result_success_title">Merci, %1$s</string>
+    <string name="result_success_message">L\'inscription simulée est terminée. Aucun vrai compte n\'a été créé.\nIdentifiant fictif : %1$s</string>
+    <string name="result_refused_title">Votre choix est respecté</string>
+    <string name="result_refused_message">Sans votre accord pour les données personnelles, le compte n\'a pas été créé. Vous pouvez revoir vos choix si vous le souhaitez.</string>
+    <string name="result_choices_heading">Vos choix</string>
+    <string name="result_choice">%1$s : %2$s</string>
+    <string name="consent_accepted">accepté</string>
+    <string name="consent_refused">refusé</string>
+    <string name="action_review_consents">Revoir mes choix</string>
 </resources>

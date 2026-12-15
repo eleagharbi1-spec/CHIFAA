@@ -1,9 +1,63 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme.Projet_CHIFAA" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/violet_deep</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/violet_light</item>
+        <item name="colorOnPrimaryContainer">@color/violet_ink</item>
+        <item name="colorSecondary">@color/pink_deep</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondaryContainer">@color/pink_light</item>
+        <item name="colorOnSecondaryContainer">@color/pink_ink</item>
+        <item name="android:colorBackground">@color/pink_background</item>
+        <item name="colorOnBackground">@color/text_primary</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorSurfaceContainerHigh">@color/white</item>
+        <item name="colorSurfaceContainerHighest">@color/violet_light</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="colorOutlineVariant">@color/outline_soft</item>
     </style>
 
     <style name="Theme.Projet_CHIFAA" parent="Base.Theme.Projet_CHIFAA" />
+
+    <!-- Bouton principal : large et arrondi. -->
+    <style name="Widget.Chifaa.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="cornerRadius">28dp</item>
+    </style>
+
+    <!-- Champ de formulaire arrondi. -->
+    <style name="Widget.Chifaa.TextField" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">?attr/colorSurface</item>
+        <item name="boxCornerRadiusTopStart">@dimen/corner_field</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/corner_field</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/corner_field</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/corner_field</item>
+    </style>
+
+    <!-- « Accepter » et « Refuser » partagent ce style : aucun choix n'est mis en avant. -->
+    <style name="Widget.Chifaa.ConsentChoice" parent="Widget.Material3.CompoundButton.RadioButton">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:paddingStart">@dimen/space_medium</item>
+        <item name="android:paddingEnd">@dimen/space_medium</item>
+        <!-- Le rond est placé en drawableStart pour respecter la marge intérieure. -->
+        <item name="android:button">@null</item>
+        <item name="android:drawableStart">?android:attr/listChoiceIndicatorSingle</item>
+        <item name="android:drawablePadding">@dimen/space_small</item>
+        <item name="android:background">@drawable/bg_consent_choice</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- Carte aux coins doux. -->
+    <style name="Widget.Chifaa.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardCornerRadius">@dimen/corner_card</item>
+        <item name="cardBackgroundColor">?attr/colorSurface</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
+    </style>
 </resources>

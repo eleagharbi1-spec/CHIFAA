@@ -1,7 +1,22 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme.Projet_CHIFAA" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <item name="colorPrimary">@color/violet_pale</item>
+        <item name="colorOnPrimary">@color/violet_ink</item>
+        <item name="colorPrimaryContainer">@color/night_violet_container</item>
+        <item name="colorOnPrimaryContainer">@color/violet_light</item>
+        <item name="colorSecondary">@color/pink_pale</item>
+        <item name="colorOnSecondary">@color/pink_ink</item>
+        <item name="colorSecondaryContainer">@color/night_pink_container</item>
+        <item name="colorOnSecondaryContainer">@color/pink_light</item>
+        <item name="android:colorBackground">@color/night_background</item>
+        <item name="colorOnBackground">@color/night_text_primary</item>
+        <item name="colorSurface">@color/night_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/night_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/night_violet_container</item>
+        <item name="colorOnSurface">@color/night_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/night_text_secondary</item>
+        <item name="colorOutline">@color/night_outline</item>
+        <item name="colorOutlineVariant">@color/night_outline_soft</item>
     </style>
 </resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="screen_padding">24dp</dimen>
+    <dimen name="space_small">8dp</dimen>
+    <dimen name="space_medium">16dp</dimen>
+    <dimen name="space_large">24dp</dimen>
+    <dimen name="corner_field">16dp</dimen>
+    <dimen name="corner_card">24dp</dimen>
+    <!-- Au-dessus des 48dp recommandés pour un appui confortable. -->
+    <dimen name="button_height">56dp</dimen>
+</resources>

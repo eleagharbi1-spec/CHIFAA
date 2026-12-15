@@ -21,6 +21,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- M1 : parcours d'inscription. Non exporté : seule notre application peut l'ouvrir. -->
+        <activity
+            android:name=".registration.RegistrationActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

@@ -2,4 +2,29 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Palette CHIFAA : le violet soutenu sert aux boutons et aux titres pour rester lisible. -->
+    <color name="violet_deep">#FF74508F</color>
+    <color name="violet_light">#FFEFE3F8</color>
+    <color name="violet_pale">#FFDDBDF2</color>
+    <color name="violet_ink">#FF2E1640</color>
+    <color name="pink_deep">#FF9A4568</color>
+    <color name="pink_light">#FFFCE1EB</color>
+    <color name="pink_pale">#FFFFB1CB</color>
+    <color name="pink_background">#FFFFF6F9</color>
+    <color name="pink_ink">#FF3F0B22</color>
+    <color name="text_primary">#FF2B2230</color>
+    <color name="text_secondary">#FF5F5266</color>
+    <color name="outline">#FF85768C</color>
+    <color name="outline_soft">#FFE4D5E6</color>
+
+    <!-- Mode sombre -->
+    <color name="night_background">#FF19131D</color>
+    <color name="night_surface">#FF261E2B</color>
+    <color name="night_violet_container">#FF4B3560</color>
+    <color name="night_pink_container">#FF5F2C44</color>
+    <color name="night_text_primary">#FFF0E6F2</color>
+    <color name="night_text_secondary">#FFD0C2D4</color>
+    <color name="night_outline">#FF9A8BA0</color>
+    <color name="night_outline_soft">#FF4A3F50</color>
 </resources>
