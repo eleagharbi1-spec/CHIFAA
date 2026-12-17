@@ -1,181 +1,150 @@
--- =====================================================================
--- CHIFAA - 02_security.sql
--- Chiffrement, fonctions d'accès et droits.
---
--- Avant d'utiliser ces fonctions, le serveur fournit la clé à sa session :
---     SELECT set_config('app.encryption_key', $1, false);
--- La clé passe en paramètre ($1) pour ne pas apparaître dans les journaux.
--- =====================================================================
 \set ON_ERROR_STOP on
-
 BEGIN;
 
--- Par défaut, PostgreSQL laisse tout le monde exécuter une nouvelle fonction.
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
 ALTER DEFAULT PRIVILEGES REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 
--- ---------------------------------------------------------------------
--- Fonctions internes (non accessibles à l'application)
--- ---------------------------------------------------------------------
-
--- Clé de la session. Échoue si elle manque, au lieu de mal chiffrer.
+-- Fonctions internes
 CREATE FUNCTION session_key() RETURNS TEXT
 LANGUAGE plpgsql STABLE SET search_path = public, pg_temp AS $$
-DECLARE
-    k TEXT := current_setting('app.encryption_key', true);
+DECLARE k TEXT := current_setting('app.encryption_key', true);
 BEGIN
     IF k IS NULL OR length(k) < 32 THEN
-        RAISE EXCEPTION 'app.encryption_key absente ou trop courte (32 caractères minimum)';
+        RAISE EXCEPTION 'Clé de chiffrement absente ou trop courte';
     END IF;
     RETURN k;
 END $$;
 
-CREATE FUNCTION encrypt_value(p_value TEXT) RETURNS BYTEA
+CREATE FUNCTION encrypt_value(p TEXT) RETURNS BYTEA
 LANGUAGE sql VOLATILE SET search_path = public, pg_temp AS $$
-    SELECT pgp_sym_encrypt(p_value, session_key(), 'cipher-algo=aes256');
+    SELECT pgp_sym_encrypt(p, session_key(), 'cipher-algo=aes256');
 $$;
 
-CREATE FUNCTION decrypt_value(p_value BYTEA) RETURNS TEXT
+CREATE FUNCTION hash_phone(p TEXT) RETURNS CHAR(64)
 LANGUAGE sql STABLE SET search_path = public, pg_temp AS $$
-    SELECT pgp_sym_decrypt(p_value, session_key());
+    SELECT encode(hmac(p, 'phone-index:' || session_key(), 'sha256'), 'hex');
 $$;
 
--- Empreinte avec clé (HMAC) : sans la clé, impossible de tester des adresses au hasard.
--- Le préfixe évite d'utiliser la même clé pour le chiffrement et pour l'empreinte.
-CREATE FUNCTION hash_email(p_email TEXT) RETURNS BYTEA
-LANGUAGE sql STABLE SET search_path = public, pg_temp AS $$
-    SELECT hmac(lower(btrim(p_email)), 'email-index:' || session_key(), 'sha256');
-$$;
+-- Un seul accord actif par personne et par finalité
+CREATE UNIQUE INDEX consents_one_active
+    ON consents (user_pid, consent_purpose) WHERE consent_status = 'Given';
 
--- L'historique des consentements ne se réécrit pas.
-CREATE FUNCTION forbid_consent_update() RETURNS TRIGGER
+-- Seuls changements permis : retrait, expiration, détachement du compte
+CREATE FUNCTION guard_consent_update() RETURNS TRIGGER
 LANGUAGE plpgsql SET search_path = public, pg_temp AS $$
 BEGIN
-    RAISE EXCEPTION 'Un consentement ne se modifie pas : ajouter une nouvelle réponse';
+    IF ROW(NEW.consent_id, NEW.consent_purpose, NEW.consent_version,
+           NEW.given_at, NEW.capture_method)
+       IS DISTINCT FROM
+       ROW(OLD.consent_id, OLD.consent_purpose, OLD.consent_version,
+           OLD.given_at, OLD.capture_method)
+       OR (NEW.user_pid IS NOT NULL AND NEW.user_pid IS DISTINCT FROM OLD.user_pid)
+       OR (ROW(NEW.consent_status, NEW.withdrawn_at)
+             IS DISTINCT FROM ROW(OLD.consent_status, OLD.withdrawn_at)
+           AND NOT (OLD.consent_status = 'Given'
+                    AND NEW.consent_status IN ('Withdrawn', 'Expired')))
+    THEN
+        RAISE EXCEPTION 'Modification de consentement interdite';
+    END IF;
+    RETURN NEW;
 END $$;
 
-CREATE TRIGGER consents_no_update
-BEFORE UPDATE ON consents
-FOR EACH ROW EXECUTE FUNCTION forbid_consent_update();
+CREATE TRIGGER consents_guard BEFORE UPDATE ON consents
+FOR EACH ROW EXECUTE FUNCTION guard_consent_update();
 
--- ---------------------------------------------------------------------
--- Fonctions offertes à l'application
--- SECURITY DEFINER : l'application passe par elles et ne peut pas
--- contourner les vérifications en écrivant directement dans les tables.
--- ---------------------------------------------------------------------
+-- Fonctions offertes au serveur
+CREATE FUNCTION has_consent(p_user UUID, p_purpose TEXT) RETURNS BOOLEAN
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+    SELECT EXISTS (SELECT 1 FROM consents WHERE user_pid = p_user
+        AND consent_purpose = p_purpose AND consent_status = 'Given');
+$$;
 
--- Crée le compte, l'identité et les trois consentements, ou rien du tout.
+CREATE FUNCTION give_consent(p_user UUID, p_purpose TEXT, p_version TEXT)
+RETURNS VOID
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+BEGIN
+    IF p_user IS NULL OR p_purpose IS NULL
+       OR p_purpose NOT IN ('Service use', 'Health data', 'Survey') THEN
+        RAISE EXCEPTION 'Demande de consentement invalide';
+    END IF;
+    -- Un nouveau texte remplace l'ancien accord
+    UPDATE consents SET consent_status = 'Expired'
+    WHERE user_pid = p_user AND consent_purpose = p_purpose
+      AND consent_status = 'Given' AND consent_version <> p_version;
+
+    INSERT INTO consents (user_pid, consent_purpose, consent_version,
+                          consent_status, capture_method)
+    VALUES (p_user, p_purpose, p_version, 'Given', 'In-app')
+    ON CONFLICT (user_pid, consent_purpose) WHERE consent_status = 'Given'
+    DO NOTHING;
+END $$;
+
+CREATE FUNCTION withdraw_consent(p_user UUID, p_purpose TEXT) RETURNS VOID
+LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+    UPDATE consents SET consent_status = 'Withdrawn', withdrawn_at = now()
+    WHERE user_pid = p_user AND consent_purpose = p_purpose
+      AND consent_status = 'Given';
+$$;
+
 CREATE FUNCTION register_user(
-    p_first_name            TEXT,
-    p_last_name             TEXT,
-    p_email                 TEXT,
-    p_phone                 TEXT,
-    p_birth_date            DATE,
-    p_password_hash         TEXT,
-    p_consent_personal      BOOLEAN,
-    p_consent_health        BOOLEAN,
-    p_consent_notifications BOOLEAN,
-    p_text_version          TEXT
+    p_phone TEXT, p_display_name TEXT, p_age_band TEXT, p_governorate TEXT,
+    p_language TEXT, p_is_adult BOOLEAN, p_consent_service BOOLEAN,
+    p_consent_health BOOLEAN, p_consent_survey BOOLEAN, p_version TEXT
 ) RETURNS UUID
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
-DECLARE
-    v_email   TEXT := lower(btrim(p_email));
-    v_user_id UUID;
+DECLARE v_user UUID;
 BEGIN
-    IF p_consent_personal IS NULL OR p_consent_health IS NULL
-       OR p_consent_notifications IS NULL THEN
-        RAISE EXCEPTION 'Chaque consentement doit recevoir une réponse'
-            USING ERRCODE = 'check_violation';
+    IF p_is_adult IS NOT TRUE THEN
+        RAISE EXCEPTION 'Inscription réservée aux 18 ans et plus';
     END IF;
-    -- Même règle que l'application : pas de compte sans cet accord.
-    IF NOT p_consent_personal THEN
-        RAISE EXCEPTION 'Compte impossible sans accord pour les données personnelles'
-            USING ERRCODE = 'check_violation';
+    IF p_consent_service IS NOT TRUE THEN
+        RAISE EXCEPTION 'Consentement au service obligatoire';
     END IF;
-
-    -- Ces contrôles sont faits ici car les colonnes sont chiffrées : un CHECK
-    -- sur la table ne verrait que des octets. Les messages ne citent pas les valeurs.
-    IF coalesce(btrim(p_first_name), '') = '' OR coalesce(btrim(p_last_name), '') = '' THEN
-        RAISE EXCEPTION 'Nom et prénom obligatoires' USING ERRCODE = 'check_violation';
-    END IF;
-    IF v_email IS NULL OR length(v_email) > 254 OR v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' THEN
-        RAISE EXCEPTION 'Adresse e-mail invalide' USING ERRCODE = 'check_violation';
-    END IF;
-    IF p_phone IS NULL OR p_phone !~ '^\+?[0-9]{8,15}$' THEN
-        RAISE EXCEPTION 'Numéro de téléphone invalide' USING ERRCODE = 'check_violation';
-    END IF;
-    -- Déjà contrôlé par la table, mais PostgreSQL recopierait alors la ligne refusée
-    -- dans ses journaux, donc un éventuel mot de passe en clair.
-    IF p_password_hash IS NULL OR p_password_hash !~ '^\$(2[aby]|argon2id)\$.{20,}$' THEN
-        RAISE EXCEPTION 'Le mot de passe doit être haché par le serveur'
-            USING ERRCODE = 'check_violation';
-    END IF;
-    IF p_birth_date IS NULL OR p_birth_date <= current_date - INTERVAL '121 years' THEN
-        RAISE EXCEPTION 'Date de naissance invalide' USING ERRCODE = 'check_violation';
-    END IF;
-    IF p_birth_date > current_date - INTERVAL '18 years' THEN
-        RAISE EXCEPTION 'Inscription réservée aux personnes de 18 ans et plus'
-            USING ERRCODE = 'check_violation';
+    IF p_phone IS NULL OR p_phone !~ '^\+[0-9]{8,15}$' THEN
+        RAISE EXCEPTION 'Numéro invalide (format international attendu)';
     END IF;
 
-    INSERT INTO users (email_hash, password_hash)
-    VALUES (hash_email(v_email), p_password_hash)
-    RETURNING id INTO v_user_id;
+    INSERT INTO users (age_band, governorate, preferred_language,
+                       access_channel, age_confirmed_18plus)
+    VALUES (p_age_band, p_governorate, p_language, 'App', TRUE)
+    RETURNING user_pid INTO v_user;
 
-    INSERT INTO identities (user_id, first_name_enc, last_name_enc, email_enc, phone_enc,
-                            birth_date_enc)
-    VALUES (v_user_id,
-            encrypt_value(btrim(p_first_name)),
-            encrypt_value(btrim(p_last_name)),
-            encrypt_value(v_email),
-            encrypt_value(p_phone),
-            encrypt_value(to_char(p_birth_date, 'YYYY-MM-DD')));
+    INSERT INTO identities (user_pid, phone_number_enc, phone_hash, display_name_enc)
+    VALUES (v_user, encrypt_value(p_phone), hash_phone(p_phone),
+            encrypt_value(nullif(btrim(p_display_name), '')));
 
-    INSERT INTO consents (user_id, consent_type, granted, text_version)
-    VALUES (v_user_id, 'PERSONAL_DATA', p_consent_personal,      p_text_version),
-           (v_user_id, 'HEALTH_DATA',   p_consent_health,        p_text_version),
-           (v_user_id, 'NOTIFICATIONS', p_consent_notifications, p_text_version);
-
-    RETURN v_user_id;
+    PERFORM give_consent(v_user, 'Service use', p_version);
+    IF p_consent_health THEN
+        PERFORM give_consent(v_user, 'Health data', p_version);
+    END IF;
+    IF p_consent_survey THEN
+        PERFORM give_consent(v_user, 'Survey', p_version);
+    END IF;
+    RETURN v_user;
 END $$;
 
--- Retrouve un compte pour la connexion. Le serveur compare ensuite le mot de passe.
-CREATE FUNCTION find_login(p_email TEXT)
-RETURNS TABLE (user_id UUID, password_hash TEXT)
+CREATE FUNCTION find_login(p_phone TEXT) RETURNS UUID
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
-    SELECT u.id, u.password_hash FROM users u WHERE u.email_hash = hash_email(p_email);
+    SELECT user_pid FROM identities WHERE phone_hash = hash_phone(p_phone);
 $$;
 
--- Identité déchiffrée d'UNE personne. Aucune fonction ne renvoie la liste complète.
-CREATE FUNCTION get_identity(p_user_id UUID)
-RETURNS TABLE (first_name TEXT, last_name TEXT, email TEXT, phone TEXT, birth_date DATE)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
-    SELECT decrypt_value(i.first_name_enc),
-           decrypt_value(i.last_name_enc),
-           decrypt_value(i.email_enc),
-           decrypt_value(i.phone_enc),
-           decrypt_value(i.birth_date_enc)::DATE
-    FROM identities i
-    WHERE i.user_id = p_user_id;
-$$;
-
--- ---------------------------------------------------------------------
--- Rôle de l'application : le strict nécessaire.
--- Sans mot de passe ici : le compte de connexion du serveur sera créé
--- plus tard, hors du dépôt, puis rattaché à ce rôle.
--- ---------------------------------------------------------------------
-CREATE ROLE chifaa_app NOLOGIN;
+-- Droits du serveur
+DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'chifaa_app') THEN
+        CREATE ROLE chifaa_app NOLOGIN;
+    END IF;
+END $$;
 
 REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO chifaa_app;
-
--- Aucun accès direct à users ni à identities. Consentements : lire et ajouter.
-GRANT SELECT ON consents, current_consents TO chifaa_app;
-GRANT INSERT (user_id, consent_type, granted, text_version) ON consents TO chifaa_app;
-
+GRANT SELECT ON consents, users TO chifaa_app;
+GRANT UPDATE (age_band, governorate, preferred_language, last_active_date)
+    ON users TO chifaa_app;
 GRANT EXECUTE ON FUNCTION
-    register_user(TEXT, TEXT, TEXT, TEXT, DATE, TEXT, BOOLEAN, BOOLEAN, BOOLEAN, TEXT),
-    find_login(TEXT),
-    get_identity(UUID)
+    has_consent(UUID, TEXT), give_consent(UUID, TEXT, TEXT),
+    withdraw_consent(UUID, TEXT), find_login(TEXT),
+    register_user(TEXT, TEXT, TEXT, TEXT, TEXT, BOOLEAN, BOOLEAN, BOOLEAN,
+                  BOOLEAN, TEXT)
 TO chifaa_app;
 
 COMMIT;

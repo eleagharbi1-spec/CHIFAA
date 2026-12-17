@@ -1,67 +1,56 @@
--- =====================================================================
--- CHIFAA - 01_schema.sql
--- Tables nécessaires à M1 (Inscription). Aucune donnée médicale ici.
---
--- ATTENTION : noms de tables et de colonnes PROVISOIRES, à comparer au
--- catalogue v0.5.
--- =====================================================================
 \set ON_ERROR_STOP on
-
 BEGIN;
 
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
-
--- ---------------------------------------------------------------------
--- users : le compte technique, sans donnée lisible sur la personne.
--- Les futures tables (santé, suivi...) pointeront vers users, et jamais
--- vers identities : on ne peut donc pas les relier à un nom sans la clé.
--- ---------------------------------------------------------------------
 CREATE TABLE users (
-    id            UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
-    -- Empreinte de l'e-mail : permet la connexion et l'unicité sans le stocker en clair.
-    email_hash    BYTEA       NOT NULL UNIQUE,
-    -- Haché par le serveur (bcrypt ou argon2). Un mot de passe en clair est refusé.
-    password_hash TEXT        NOT NULL
-                  CHECK (password_hash ~ '^\$(2[aby]|argon2id)\$.{20,}$'),
-    created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+    user_pid            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    age_band            VARCHAR(10) NOT NULL
+        CHECK (age_band IN ('18–29','30–39','40–49','50–59','60+')),
+    governorate         CHAR(5) NOT NULL
+        CHECK (governorate IN (
+          'TN-11','TN-12','TN-13','TN-14','TN-21','TN-22','TN-23','TN-31',
+          'TN-32','TN-33','TN-34','TN-41','TN-42','TN-43','TN-51','TN-52',
+          'TN-53','TN-61','TN-71','TN-72','TN-73','TN-81','TN-82','TN-83')),
+    preferred_language  VARCHAR(10) NOT NULL
+        CHECK (preferred_language IN ('Darija','French','MSA','Mixed')),
+    access_channel      VARCHAR(10)
+        CHECK (access_channel IN ('App','Web','WhatsApp','Voice')),
+    age_confirmed_18plus BOOLEAN NOT NULL CHECK (age_confirmed_18plus),
+    registration_date   DATE NOT NULL DEFAULT CURRENT_DATE,
+    last_active_date    DATE CHECK (last_active_date >= registration_date)
 );
 
--- ---------------------------------------------------------------------
--- identities : données personnelles, toutes chiffrées (pgcrypto, AES-256).
--- ---------------------------------------------------------------------
 CREATE TABLE identities (
-    user_id        UUID  PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
-    first_name_enc BYTEA NOT NULL,
-    last_name_enc  BYTEA NOT NULL,
-    email_enc      BYTEA NOT NULL,
-    phone_enc      BYTEA NOT NULL,
-    birth_date_enc BYTEA NOT NULL
+    identity_record_id  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_pid            UUID NOT NULL UNIQUE
+        REFERENCES users (user_pid) ON DELETE CASCADE,
+    phone_number_enc    BYTEA NOT NULL,          -- chiffré par le serveur
+    phone_hash          CHAR(64) NOT NULL UNIQUE, -- HMAC-SHA256 en hexadécimal
+    display_name_enc    BYTEA,                   -- facultatif
+    created_at          TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- ---------------------------------------------------------------------
--- consents : historique des réponses. Une ligne par réponse.
--- Changer d'avis ajoute une ligne : on garde la preuve de chaque choix.
--- ---------------------------------------------------------------------
-CREATE TYPE consent_type AS ENUM ('PERSONAL_DATA', 'HEALTH_DATA', 'NOTIFICATIONS');
+CREATE SEQUENCE consent_seq MAXVALUE 99999;
 
 CREATE TABLE consents (
-    id           BIGINT       GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    user_id      UUID         NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-    consent_type consent_type NOT NULL,
-    -- NOT NULL et sans DEFAULT : un accord n'est jamais supposé.
-    granted      BOOLEAN      NOT NULL,
-    -- Version du texte réellement affiché à l'utilisatrice.
-    text_version TEXT         NOT NULL CHECK (btrim(text_version) <> ''),
-    recorded_at  TIMESTAMPTZ  NOT NULL DEFAULT now()
+    consent_id       VARCHAR(8) PRIMARY KEY
+        DEFAULT 'CS-' || lpad(nextval('consent_seq')::text, 5, '0')
+        CHECK (consent_id ~ '^CS-[0-9]{5}$'),
+    user_pid         UUID REFERENCES users (user_pid) ON DELETE SET NULL,
+    consent_purpose  VARCHAR(25) NOT NULL
+        CHECK (consent_purpose IN ('Service use','Health data',
+          'AI training reuse','Research interview','Survey',
+          'Usability test','Recording')),
+    consent_version  VARCHAR(10) NOT NULL
+        CHECK (consent_version ~ '^v[0-9]+\.[0-9]+$'),
+    consent_status   VARCHAR(10) NOT NULL
+        CHECK (consent_status IN ('Given','Withdrawn','Expired')),
+    given_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+    withdrawn_at     TIMESTAMPTZ CHECK (withdrawn_at >= given_at),
+    capture_method   VARCHAR(20) NOT NULL
+        CHECK (capture_method IN ('In-app','Written form','Recorded verbal')),
+    CHECK (consent_status <> 'Withdrawn' OR withdrawn_at IS NOT NULL)
 );
 
-CREATE INDEX consents_latest_idx ON consents (user_id, consent_type, id DESC);
-
--- Réponse en vigueur. L'absence de ligne signifie « pas d'accord ».
-CREATE VIEW current_consents WITH (security_invoker = true) AS
-SELECT DISTINCT ON (user_id, consent_type)
-       user_id, consent_type, granted, text_version, recorded_at
-FROM consents
-ORDER BY user_id, consent_type, id DESC;
+CREATE INDEX consents_user_idx ON consents (user_pid, consent_purpose);
 
 COMMIT;
