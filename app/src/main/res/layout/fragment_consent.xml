@@ -66,6 +66,15 @@
                     android:textAppearance="?attr/textAppearanceBodyMedium"
                     android:textColor="?attr/colorOnSurfaceVariant"
                     tools:text="@string/consent_health_refusal" />
+
+                <TextView
+                    android:id="@+id/text_consent_version"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_medium"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="@string/consent_version" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

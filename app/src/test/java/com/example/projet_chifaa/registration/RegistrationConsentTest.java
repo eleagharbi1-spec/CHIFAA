@@ -5,10 +5,10 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import com.example.projet_chifaa.session.DemoAccount;
+
 import org.junit.Before;
 import org.junit.Test;
-
-import java.time.LocalDate;
 
 /** Vérifie que les consentements sont indépendants et jamais accordés d'office. */
 public class RegistrationConsentTest {
@@ -18,15 +18,13 @@ public class RegistrationConsentTest {
     @Before
     public void setUp() {
         viewModel = new RegistrationViewModel();
-        viewModel.setData(new RegistrationData("Test", "Fictive", "test@exemple.com",
-                "0000000000", LocalDate.of(1990, 1, 1)));
-        viewModel.setPasswords("Exemple-2026", "Exemple-2026");
+        viewModel.setAdult(true);
     }
 
-    private void answer(ConsentStatus personal, ConsentStatus health, ConsentStatus notifications) {
-        viewModel.setConsent(ConsentType.PERSONAL_DATA, personal);
+    private void answer(ConsentStatus service, ConsentStatus health, ConsentStatus survey) {
+        viewModel.setConsent(ConsentType.SERVICE, service);
         viewModel.setConsent(ConsentType.HEALTH_DATA, health);
-        viewModel.setConsent(ConsentType.NOTIFICATIONS, notifications);
+        viewModel.setConsent(ConsentType.SURVEY, survey);
     }
 
     @Test
@@ -38,30 +36,40 @@ public class RegistrationConsentTest {
 
     @Test
     public void acceptingOneConsentDoesNotChangeTheOthers() {
-        viewModel.setConsent(ConsentType.PERSONAL_DATA, ConsentStatus.ACCEPTED);
+        viewModel.setConsent(ConsentType.SERVICE, ConsentStatus.ACCEPTED);
         assertEquals(ConsentStatus.PENDING, viewModel.getConsent(ConsentType.HEALTH_DATA));
-        assertEquals(ConsentStatus.PENDING, viewModel.getConsent(ConsentType.NOTIFICATIONS));
+        assertEquals(ConsentStatus.PENDING, viewModel.getConsent(ConsentType.SURVEY));
     }
 
     @Test
     public void unansweredConsentBlocksRegistration() {
         answer(ConsentStatus.ACCEPTED, ConsentStatus.ACCEPTED, ConsentStatus.PENDING);
-        assertThrows(IllegalStateException.class, () -> viewModel.submit());
+        assertThrows(IllegalStateException.class, () -> viewModel.createAccount());
     }
 
     @Test
-    public void refusingHealthAndNotificationsStillCreatesDemoAccount() {
-        answer(ConsentStatus.ACCEPTED, ConsentStatus.REFUSED, ConsentStatus.REFUSED);
-        RegistrationResult result = viewModel.submit();
-        assertTrue(result.isCreated());
-        assertTrue(result.demoId.startsWith("DEMO-"));
-        // Le mot de passe est oublié une fois l'inscription terminée.
-        assertEquals("", viewModel.getPassword());
-    }
-
-    @Test
-    public void refusingPersonalDataCreatesNothing() {
+    public void refusingServiceBlocksRegistration() {
         answer(ConsentStatus.REFUSED, ConsentStatus.ACCEPTED, ConsentStatus.ACCEPTED);
-        assertFalse(viewModel.submit().isCreated());
+        assertThrows(IllegalStateException.class, () -> viewModel.createAccount());
+    }
+
+    @Test
+    public void ageMustBeConfirmed() {
+        answer(ConsentStatus.ACCEPTED, ConsentStatus.ACCEPTED, ConsentStatus.ACCEPTED);
+        viewModel.setAdult(false);
+        assertThrows(IllegalStateException.class, () -> viewModel.createAccount());
+        viewModel.setAdult(null);
+        assertThrows(IllegalStateException.class, () -> viewModel.createAccount());
+    }
+
+    @Test
+    public void refusingHealthAndSurveyStillCreatesTheAccount() {
+        answer(ConsentStatus.ACCEPTED, ConsentStatus.REFUSED, ConsentStatus.REFUSED);
+        viewModel.setNickname(" Test ");
+        DemoAccount account = viewModel.createAccount();
+        assertEquals("Test", account.nickname);
+        assertTrue(account.hasConsent(ConsentType.SERVICE));
+        assertFalse(account.hasConsent(ConsentType.HEALTH_DATA));
+        assertFalse(account.hasConsent(ConsentType.SURVEY));
     }
 }

@@ -1,71 +1,305 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Français : langue par défaut. Chaque texte doit aussi exister dans values-ar/strings.xml. -->
 <resources>
-    <string name="app_name">Projet_CHIFAA</string>
+    <string name="app_name">CHIFAA</string>
 
-    <!-- Accueil -->
+    <!-- Commun -->
+    <string name="action_back">Retour</string>
+    <string name="action_continue">Continuer</string>
+    <!-- Nom de l'AUTRE langue, écrit dans cette langue. -->
+    <string name="action_switch_language">العربية</string>
+    <string name="switch_language_description">Passer l\'application en arabe</string>
+    <string name="medical_limits">CHIFAA ne pose aucun diagnostic et n\'indique aucune posologie. Pour toute question médicale, parlez à votre équipe soignante.</string>
+
+    <!-- Bienvenue -->
     <string name="welcome_title">Bienvenue sur CHIFAA</string>
     <string name="welcome_message">Un espace doux et bienveillant pour vous accompagner à votre rythme face au cancer du sein.</string>
     <string name="action_create_account">Créer mon compte</string>
+    <string name="action_login">J\'ai déjà un compte</string>
     <string name="demo_notice">Version de démonstration : utilisez des données fictives. Rien n\'est envoyé ni enregistré.</string>
 
-    <!-- Parcours d'inscription -->
+    <!-- Navigation : titres courts (barre du bas) et descriptions (accueil) -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_health">Santé</string>
+    <string name="nav_health_description">Mon parcours, mes bilans et la fertilité</string>
+    <string name="nav_library">Fiches</string>
+    <string name="nav_library_description">Des informations claires, à lire à votre rythme</string>
+    <string name="nav_companion">Compagnon</string>
+    <string name="nav_companion_description">Posez vos questions et trouvez une fiche utile</string>
+    <string name="nav_directory">Annuaire</string>
+    <string name="nav_directory_description">Trouver un service près de chez vous</string>
+    <string name="nav_profile">Mon profil</string>
+    <string name="nav_profile_description">Tranche d\'âge, gouvernorat et langue</string>
+    <string name="nav_my_data">Mes données</string>
+    <string name="nav_my_data_description">Mes consentements, l\'export et la suppression</string>
+    <string name="nav_staff">Espace équipe</string>
+    <string name="nav_staff_description">Réservé aux membres de l\'équipe CHIFAA</string>
+    <string name="action_logout">Se déconnecter</string>
+    <string name="coming_soon">Cet écran arrivera avec le module %1$s.</string>
+
+    <!-- Accueil -->
+    <string name="home_greeting">Bonjour</string>
+    <string name="home_greeting_name">Bonjour %1$s</string>
+    <string name="home_subtitle">Que souhaitez-vous faire aujourd\'hui ?</string>
+
+    <!-- M1 : parcours -->
     <string name="registration_title">Inscription</string>
+    <string name="login_title">Connexion</string>
     <string name="registration_step">Étape %1$d sur %2$d</string>
-    <string name="action_back">Retour</string>
-    <string name="action_continue">Continuer</string>
-    <string name="action_finish">Terminer</string>
 
-    <!-- Formulaire -->
-    <string name="form_title">Faisons connaissance</string>
-    <string name="form_subtitle">Tous les champs sont obligatoires.</string>
-    <string name="label_first_name">Prénom</string>
-    <string name="label_last_name">Nom</string>
-    <string name="label_email">Adresse e-mail</string>
-    <string name="label_phone">Numéro de téléphone</string>
-    <string name="label_birth_date">Date de naissance</string>
-    <string name="label_password">Mot de passe</string>
-    <string name="label_confirmation">Confirmer le mot de passe</string>
-    <string name="helper_birth_date">Vous devez avoir au moins 18 ans.</string>
-    <string name="helper_password">12 caractères minimum, avec majuscule, minuscule, chiffre et caractère spécial.</string>
-    <string name="open_calendar">Choisir la date de naissance</string>
+    <!-- M1 : âge -->
+    <string name="age_title">Avant de commencer</string>
+    <string name="age_question">Avez-vous 18 ans ou plus ?</string>
+    <string name="age_yes">Oui, j\'ai 18 ans ou plus</string>
+    <string name="age_no">Non, j\'ai moins de 18 ans</string>
 
-    <!-- Erreurs -->
-    <string name="error_required">Ce champ est obligatoire.</string>
-    <string name="error_name">Utilisez seulement des lettres, espaces, tirets ou apostrophes.</string>
-    <string name="error_email">Adresse invalide. Exemple : nom@exemple.com</string>
-    <string name="error_phone">Numéro invalide : 8 à 15 chiffres, avec un + si besoin.</string>
-    <string name="error_birth_date">Cette date de naissance n\'est pas valide.</string>
-    <string name="error_underage">L\'inscription est réservée aux personnes de 18 ans et plus.</string>
-    <string name="error_password">Il faut 12 caractères minimum, avec majuscule, minuscule, chiffre et caractère spécial.</string>
-    <string name="error_confirmation">Les deux mots de passe sont différents.</string>
-
-    <!-- Consentements.
+    <!-- M1 : consentements.
          TEXTES PROVISOIRES : à faire valider par une personne compétente en protection
          des données avant toute utilisation réelle. -->
     <string name="consent_intro">Ce choix vous appartient. Prenez le temps de lire.</string>
     <string name="consent_accept">Accepter</string>
     <string name="consent_refuse">Refuser</string>
     <string name="consent_refusal_heading">Si vous refusez</string>
+    <string name="consent_version">Version du texte : %1$s</string>
 
-    <string name="consent_personal_title">Données personnelles</string>
-    <string name="consent_personal_description">Acceptez-vous que CHIFAA utilise votre nom, votre adresse e-mail, votre téléphone et votre date de naissance pour créer et gérer votre compte ?</string>
-    <string name="consent_personal_refusal">Votre compte ne pourra pas être créé, car il a besoin de ces informations.</string>
+    <string name="consent_service_title">Utilisation du service</string>
+    <string name="consent_service_description">Acceptez-vous que CHIFAA utilise votre numéro de téléphone pour créer votre compte et vous connecter ? Dans le reste de l\'application, vous êtes désignée par un identifiant, jamais par votre numéro.</string>
+    <string name="consent_service_refusal">Votre compte ne pourra pas être créé, car il a besoin de cette information.</string>
 
     <string name="consent_health_title">Données de santé</string>
     <string name="consent_health_description">Acceptez-vous que CHIFAA utilise les informations de santé que vous choisirez de partager plus tard, pour personnaliser votre accompagnement ? Aucune information de santé ne vous est demandée aujourd\'hui.</string>
-    <string name="consent_health_refusal">Ce refus n\'empêche pas la création du compte. Les fonctions qui utilisent des données de santé resteront désactivées.</string>
+    <string name="consent_health_refusal">Votre compte est créé normalement. L\'espace santé restera simplement masqué.</string>
 
-    <string name="consent_notifications_title">Notifications</string>
-    <string name="consent_notifications_description">Acceptez-vous de recevoir des notifications de CHIFAA, comme des rappels ou des messages de soutien ?</string>
-    <string name="consent_notifications_refusal">Ce refus n\'empêche pas la création du compte. Vous ne recevrez aucune notification.</string>
+    <string name="consent_survey_title">Enquête</string>
+    <string name="consent_survey_description">Acceptez-vous de répondre à de courts questionnaires sur vos besoins et votre satisfaction, pour nous aider à améliorer CHIFAA ?</string>
+    <string name="consent_survey_refusal">Votre compte est créé normalement. Aucun questionnaire ne vous sera proposé.</string>
 
-    <!-- Résultat -->
-    <string name="result_success_title">Merci, %1$s</string>
-    <string name="result_success_message">L\'inscription simulée est terminée. Aucun vrai compte n\'a été créé.\nIdentifiant fictif : %1$s</string>
-    <string name="result_refused_title">Votre choix est respecté</string>
-    <string name="result_refused_message">Sans votre accord pour les données personnelles, le compte n\'a pas été créé. Vous pouvez revoir vos choix si vous le souhaitez.</string>
+    <!-- M1 : téléphone et code -->
+    <string name="phone_title">Votre numéro de téléphone</string>
+    <string name="phone_subtitle_register">Il servira uniquement à vous connecter.</string>
+    <string name="phone_subtitle_login">Saisissez le numéro utilisé à l\'inscription.</string>
+    <string name="phone_demo_notice">Démonstration : saisissez un numéro fictif. Aucun SMS ne sera envoyé.</string>
+    <string name="label_phone">Numéro de téléphone</string>
+    <string name="label_nickname">Prénom ou surnom (facultatif)</string>
+    <string name="helper_nickname">Pour vous saluer. Vous pouvez laisser ce champ vide.</string>
+    <string name="action_receive_code">Recevoir un code</string>
+    <string name="code_title">Votre code</string>
+    <string name="code_subtitle">Saisissez le code à 6 chiffres.</string>
+    <string name="code_demo_notice">Démonstration : aucun SMS n\'a été envoyé. Votre code est %1$s.</string>
+    <string name="label_code">Code de vérification</string>
+    <string name="action_confirm_code">Valider</string>
+
+    <!-- M1 : erreurs -->
+    <string name="error_required">Ce champ est obligatoire.</string>
+    <string name="error_name">Utilisez seulement des lettres, espaces, tirets ou apostrophes.</string>
+    <string name="error_phone">Numéro invalide : 8 à 15 chiffres, avec un + si besoin.</string>
+    <string name="error_code">Ce code n\'est pas le bon. Vérifiez-le et réessayez.</string>
+
+    <!-- M1 : arrêt du parcours. Aucun numéro ici : il doit être fourni par l'équipe CHIFAA. -->
+    <string name="stop_age_title">CHIFAA est réservée aux adultes</string>
+    <string name="stop_age_message">Vous ne pouvez pas créer de compte pour le moment, mais vous n\'êtes pas seule. Parlez de ce que vous vivez à un adulte de confiance ou à un professionnel de santé : ils pourront vous écouter et vous orienter.</string>
+    <string name="stop_consent_title">Votre choix est respecté</string>
+    <string name="stop_consent_message">Sans votre accord pour l\'utilisation du service, le compte n\'a pas été créé. Vous pouvez revoir votre choix si vous le souhaitez.</string>
+    <string name="action_review_answer">Revoir ma réponse</string>
+    <string name="action_go_home">Revenir à l\'accueil</string>
+
+    <!-- M1 : résultat -->
+    <string name="result_title">Bienvenue</string>
+    <string name="result_title_name">Bienvenue %1$s</string>
+    <string name="result_message">Votre compte de démonstration est prêt.</string>
+    <string name="result_id_heading">Votre identifiant</string>
+    <string name="result_id_explanation">Il vous désigne dans l\'application, à la place de votre nom et de votre numéro.</string>
     <string name="result_choices_heading">Vos choix</string>
     <string name="result_choice">%1$s : %2$s</string>
     <string name="consent_accepted">accepté</string>
     <string name="consent_refused">refusé</string>
-    <string name="action_review_consents">Revoir mes choix</string>
+    <string name="result_consent_record">Réponses données dans l\'application le %1$s, version %2$s des textes.</string>
+    <string name="action_enter_app">Découvrir mon espace</string>
+
+    <!-- Noms des langues, écrits dans leur propre langue : jamais traduits. -->
+    <string name="language_french" translatable="false">Français</string>
+    <string name="language_arabic" translatable="false">العربية</string>
+
+    <!-- M2 : profil -->
+    <string name="profile_intro">Ces réponses nous aident à vous proposer des contenus et des services adaptés. Vous pouvez les modifier à tout moment.</string>
+    <string name="interface_language_heading">Langue de l\'application</string>
+    <string name="age_band_heading">Votre tranche d\'âge</string>
+    <string name="age_band_18_29">18 à 29 ans</string>
+    <string name="age_band_30_39">30 à 39 ans</string>
+    <string name="age_band_40_49">40 à 49 ans</string>
+    <string name="age_band_50_59">50 à 59 ans</string>
+    <string name="age_band_60">60 ans et plus</string>
+    <string name="governorate_heading">Votre gouvernorat</string>
+    <string name="label_governorate">Choisir un gouvernorat</string>
+    <string name="preferred_language_heading">Vous préférez échanger en…</string>
+    <string name="preferred_darija">Darija</string>
+    <string name="preferred_french">Français</string>
+    <string name="preferred_standard_arabic">Arabe standard</string>
+    <string name="preferred_mixed">Un mélange</string>
+    <string name="error_choice_required">Choisissez une réponse.</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="profile_saved">Votre profil est à jour.</string>
+    <string name="unsaved_title">Quitter sans enregistrer ?</string>
+    <string name="unsaved_message">Vos modifications seront perdues.</string>
+    <string name="action_keep_editing">Continuer à modifier</string>
+    <string name="action_leave_without_saving">Quitter</string>
+
+    <!-- Les 24 gouvernorats -->
+    <string name="governorate_tunis">Tunis</string>
+    <string name="governorate_ariana">Ariana</string>
+    <string name="governorate_ben_arous">Ben Arous</string>
+    <string name="governorate_manouba">La Manouba</string>
+    <string name="governorate_nabeul">Nabeul</string>
+    <string name="governorate_zaghouan">Zaghouan</string>
+    <string name="governorate_bizerte">Bizerte</string>
+    <string name="governorate_beja">Béja</string>
+    <string name="governorate_jendouba">Jendouba</string>
+    <string name="governorate_kef">Le Kef</string>
+    <string name="governorate_siliana">Siliana</string>
+    <string name="governorate_kairouan">Kairouan</string>
+    <string name="governorate_kasserine">Kasserine</string>
+    <string name="governorate_sidi_bouzid">Sidi Bouzid</string>
+    <string name="governorate_sousse">Sousse</string>
+    <string name="governorate_monastir">Monastir</string>
+    <string name="governorate_mahdia">Mahdia</string>
+    <string name="governorate_sfax">Sfax</string>
+    <string name="governorate_gafsa">Gafsa</string>
+    <string name="governorate_tozeur">Tozeur</string>
+    <string name="governorate_kebili">Kébili</string>
+    <string name="governorate_gabes">Gabès</string>
+    <string name="governorate_medenine">Médenine</string>
+    <string name="governorate_tataouine">Tataouine</string>
+
+    <!-- M3 : espace santé. Étapes du parcours et effets : PROVISOIRES, à aligner sur le catalogue. -->
+    <string name="number" translatable="false">%1$d</string>
+    <string name="prefer_not_to_say">Je préfère ne pas répondre</string>
+    <string name="list_separator">\u0020·\u0020</string>
+    <string name="health_intro">Votre espace personnel. Rien n\'est obligatoire : vous partagez seulement ce que vous voulez.</string>
+    <string name="journey_title">Mon parcours</string>
+    <string name="journey_description">Où vous en êtes, à votre rythme</string>
+    <string name="journey_intro">Aucune réponse n\'est obligatoire. Vous pouvez les modifier à tout moment.</string>
+    <string name="journey_saved">Votre parcours est à jour.</string>
+    <string name="cancer_heading">Type de cancer</string>
+    <string name="cancer_breast">Sein</string>
+    <string name="cancer_cervical">Col de l\'utérus</string>
+    <string name="cancer_other">Autre</string>
+    <string name="phase_heading">Étape du parcours</string>
+    <string name="phase_diagnosis">Diagnostic récent</string>
+    <string name="phase_waiting_treatment">En attente de traitement</string>
+    <string name="phase_in_treatment">En traitement</string>
+    <string name="phase_between_treatments">Entre deux traitements</string>
+    <string name="phase_follow_up">Suivi après traitement</string>
+    <string name="phase_survivorship">Après la maladie</string>
+    <string name="phase_recurrence">Récidive</string>
+    <string name="period_heading">Ancienneté du diagnostic</string>
+    <string name="period_under_1_year">Moins de 1 an</string>
+    <string name="period_from_1_to_2_years">1 à 2 ans</string>
+    <string name="period_from_3_to_5_years">3 à 5 ans</string>
+    <string name="period_over_5_years">Plus de 5 ans</string>
+    <string name="year_heading">Année du diagnostic</string>
+    <string name="label_year">Choisir une année</string>
+    <string name="treatments_heading">Traitements</string>
+    <string name="treatments_hint">Plusieurs réponses possibles.</string>
+    <string name="treatment_surgery">Chirurgie</string>
+    <string name="treatment_reconstruction">Reconstruction</string>
+    <string name="treatment_chemotherapy">Chimiothérapie</string>
+    <string name="treatment_radiotherapy">Radiothérapie</string>
+    <string name="treatment_hormone_therapy">Hormonothérapie</string>
+    <string name="treatment_targeted_therapy">Thérapie ciblée</string>
+    <string name="treatment_immunotherapy">Immunothérapie</string>
+    <string name="facility_heading">Où êtes-vous suivie ?</string>
+    <string name="facility_public_hospital">Hôpital public</string>
+    <string name="facility_private_clinic">Clinique privée</string>
+    <string name="facility_abroad">À l\'étranger</string>
+    <string name="checkin_title">Nouveau bilan</string>
+    <string name="checkin_description">Noter ce que vous ressentez</string>
+    <string name="label_checkin_date">Date du bilan</string>
+    <string name="effects_heading">Qu\'avez-vous ressenti ?</string>
+    <string name="effects_hint">Cochez ce qui vous concerne. Si vous n\'avez rien ressenti, enregistrez sans rien cocher.</string>
+    <string name="effect_fatigue">Fatigue</string>
+    <string name="effect_pain">Douleurs</string>
+    <string name="effect_nausea">Nausées</string>
+    <string name="effect_appetite_loss">Perte d\'appétit</string>
+    <string name="effect_hair_loss">Perte de cheveux</string>
+    <string name="effect_hot_flashes">Bouffées de chaleur</string>
+    <string name="effect_sleep_trouble">Troubles du sommeil</string>
+    <string name="effect_low_mood">Moral en baisse</string>
+    <string name="effect_arm_swelling">Gonflement du bras</string>
+    <string name="effect_skin_changes">Réactions de la peau</string>
+    <string name="effect_numbness">Fourmillements</string>
+    <string name="checkin_advice">Ce bilan ne remplace pas un avis médical. Si un effet vous inquiète, parlez-en à votre équipe soignante.</string>
+    <string name="checkin_saved">Votre bilan est enregistré.</string>
+    <string name="history_title">Mes bilans</string>
+    <string name="history_description">L\'évolution de vos bilans</string>
+    <string name="history_chart_title">Nombre d\'effets ressentis par bilan</string>
+    <string name="history_chart_subtitle">Vos derniers bilans</string>
+    <string name="history_list_title">Tous mes bilans</string>
+    <string name="history_point">%1$s : %2$s</string>
+    <string name="no_effect">Aucun effet ressenti</string>
+    <string name="history_empty_title">Pas encore de bilan</string>
+    <string name="history_empty_message">Vos bilans apparaîtront ici. Commencez quand vous en avez envie.</string>
+    <string name="action_first_checkin">Faire un bilan</string>
+    <string name="fertility_title">Fertilité</string>
+    <string name="fertility_description">Des informations, si vous le souhaitez</string>
+    <string name="fertility_question">Souhaitez-vous des informations sur la fertilité ?</string>
+    <string name="fertility_intro">Ce sujet est personnel. Vous pouvez changer de réponse à tout moment.</string>
+    <string name="fertility_yes">Oui</string>
+    <string name="fertility_no">Non</string>
+    <string name="fertility_respected">C\'est noté. Aucune information sur ce sujet ne vous sera proposée ici.</string>
+    <string name="fertility_sheets_heading">Des fiches pour vous</string>
+    <string name="fictional_content">Contenu fictif – non validé</string>
+    <plurals name="effect_count">
+        <item quantity="one">%1$d effet ressenti</item>
+        <item quantity="many">%1$d d\'effets ressentis</item>
+        <item quantity="other">%1$d effets ressentis</item>
+    </plurals>
+
+    <!-- M4 : bibliothèque et fiche. Sujets PROVISOIRES. -->
+    <string name="search_sheets">Rechercher une fiche</string>
+    <string name="filter_topic_heading">Sujet</string>
+    <string name="filter_language_heading">Langue</string>
+    <string name="filter_all_topics">Tous</string>
+    <string name="filter_all_languages">Toutes</string>
+    <string name="topic_appointments">Rendez-vous</string>
+    <string name="topic_daily_life">Vie quotidienne</string>
+    <string name="topic_emotions">Émotions</string>
+    <string name="topic_loved_ones">Proches</string>
+    <string name="topic_rights">Droits et démarches</string>
+    <string name="topic_fertility">Fertilité</string>
+    <string name="sheet_status_draft">Brouillon</string>
+    <string name="sheet_status_approved">Approuvé cliniquement</string>
+    <string name="sheet_status_retired">Retiré</string>
+    <string name="evidence_high">Élevé</string>
+    <string name="evidence_moderate">Modéré</string>
+    <string name="evidence_low">Faible</string>
+    <string name="evidence_expert_opinion">Avis d\'expert</string>
+    <string name="library_empty">Aucune fiche ne correspond à votre recherche.</string>
+    <string name="action_clear_filters">Voir toutes les fiches</string>
+    <string name="sheet_title">Fiche</string>
+    <string name="sheet_info">%1$s · %2$s</string>
+    <string name="sheet_offline">Disponible hors ligne</string>
+    <string name="sheet_fictional_notice">Contenu fictif – non validé. Cette fiche sert à la démonstration et ne remplace pas un avis médical.</string>
+    <string name="sheet_about_heading">À propos de cette fiche</string>
+    <string name="sheet_source">Source</string>
+    <string name="sheet_review_date">Date de revue</string>
+    <string name="sheet_expiry_date">Prochaine revue avant le</string>
+    <string name="sheet_evidence">Niveau de preuve</string>
+    <string name="sheet_reference_heading">Référence</string>
+    <string name="sheet_reference">%1$s · %2$s · %3$s</string>
+    <string name="about_title">À propos de CHIFAA</string>
+    <string name="about_intro">CHIFAA accompagne les femmes touchées par le cancer du sein.</string>
+    <string name="about_content_heading">Ce que le projet prévoit</string>
+    <string name="about_companion">Un compagnon conversationnel en darija, en français ou en arabe standard.</string>
+    <string name="about_library">Des contenus médicaux validés par des cliniciens.</string>
+    <string name="about_game">Un jeu éducatif.</string>
+    <string name="about_directory">Un annuaire de services.</string>
+    <string name="about_limits_heading">Ses limites</string>
+    <string name="about_limits">L\'application ne pose aucun diagnostic et oriente vers un humain en cas de détresse.</string>
+    <string name="about_project_heading">Un projet étudiant</string>
+    <string name="about_project">CHIFAA est une application mobile conçue et développée par des étudiants. Dans cette version de démonstration, toutes les données et toutes les fiches sont fictives.</string>
+    <plurals name="sheet_count">
+        <item quantity="one">%1$d fiche</item>
+        <item quantity="many">%1$d de fiches</item>
+        <item quantity="other">%1$d fiches</item>
+    </plurals>
 </resources>

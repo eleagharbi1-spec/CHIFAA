@@ -8,4 +8,6 @@
     <dimen name="corner_card">24dp</dimen>
     <!-- Au-dessus des 48dp recommandés pour un appui confortable. -->
     <dimen name="button_height">56dp</dimen>
+    <!-- Hauteur de la plus grande colonne du graphique. -->
+    <dimen name="chart_height">120dp</dimen>
 </resources>

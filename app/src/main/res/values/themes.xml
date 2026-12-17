@@ -12,6 +12,8 @@
         <item name="android:colorBackground">@color/pink_background</item>
         <item name="colorOnBackground">@color/text_primary</item>
         <item name="colorSurface">@color/white</item>
+        <item name="colorSurfaceContainerLow">@color/white</item>
+        <item name="colorSurfaceContainer">@color/white</item>
         <item name="colorSurfaceContainerHigh">@color/white</item>
         <item name="colorSurfaceContainerHighest">@color/violet_light</item>
         <item name="colorOnSurface">@color/text_primary</item>
@@ -29,6 +31,22 @@
         <item name="android:insetBottom">0dp</item>
         <item name="android:textSize">16sp</item>
         <item name="cornerRadius">28dp</item>
+    </style>
+
+    <!-- Bouton secondaire : même taille, sans fond. -->
+    <style name="Widget.Chifaa.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="cornerRadius">28dp</item>
+    </style>
+
+    <!-- Barre du haut, commune à tous les écrans. -->
+    <style name="Widget.Chifaa.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@android:color/transparent</item>
+        <item name="android:minHeight">?attr/actionBarSize</item>
+        <item name="titleCentered">true</item>
     </style>
 
     <!-- Champ de formulaire arrondi. -->
@@ -52,6 +70,24 @@
         <item name="android:background">@drawable/bg_consent_choice</item>
         <item name="android:textSize">16sp</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- Pastille de choix, assez haute pour un appui confortable. -->
+    <style name="Widget.Chifaa.ChoiceChip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipMinHeight">44dp</item>
+        <item name="chipCornerRadius">22dp</item>
+        <item name="chipStartPadding">12dp</item>
+        <item name="chipEndPadding">12dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+    </style>
+
+    <!-- Liste déroulante arrondie. -->
+    <style name="Widget.Chifaa.Dropdown" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="boxBackgroundColor">?attr/colorSurface</item>
+        <item name="boxCornerRadiusTopStart">@dimen/corner_field</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/corner_field</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/corner_field</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/corner_field</item>
     </style>
 
     <!-- Carte aux coins doux. -->

@@ -1,49 +1,58 @@
 package com.example.projet_chifaa.registration;
 
+import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.projet_chifaa.R;
+import com.example.projet_chifaa.home.HomeActivity;
+import com.example.projet_chifaa.navigation.ScreenInsets;
+import com.example.projet_chifaa.session.DemoSession;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 /**
- * Conteneur du parcours M1 : formulaire, trois consentements, puis résultat.
- * Cette activité gère seulement la navigation ; chaque étape est un fragment.
+ * Conteneur de M1. Cette activité gère seulement la navigation ; chaque étape est un fragment.
+ *
+ * <p>Inscription : âge, trois consentements, téléphone, code, résultat.
+ * Connexion : téléphone, code.</p>
  */
 public class RegistrationActivity extends AppCompatActivity {
 
-    /** Étape 1 : formulaire ; étapes 2 à 4 : consentements. */
-    private static final int STEP_COUNT = 1 + ConsentType.values().length;
+    private static final String EXTRA_LOGIN = "login";
+
+    /** Âge, consentements, téléphone, code. */
+    private static final int REGISTRATION_STEPS = 1 + ConsentType.values().length + 2;
+    private static final int LOGIN_STEPS = 2;
 
     private MaterialToolbar toolbar;
     private LinearProgressIndicator progress;
     private RegistrationViewModel viewModel;
+
+    public static void openRegistration(Context context) {
+        context.startActivity(new Intent(context, RegistrationActivity.class));
+    }
+
+    public static void openLogin(Context context) {
+        context.startActivity(new Intent(context, RegistrationActivity.class)
+                .putExtra(EXTRA_LOGIN, true));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_registration);
-
-        // On tient aussi compte du clavier (ime) pour qu'il ne cache pas les champs.
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.registration_root),
-                (v, insets) -> {
-                    Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
-                            | WindowInsetsCompat.Type.displayCutout()
-                            | WindowInsetsCompat.Type.ime());
-                    v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                    return insets;
-                });
+        ScreenInsets.applyAll(findViewById(R.id.registration_root));
 
         toolbar = findViewById(R.id.toolbar);
         progress = findViewById(R.id.progress);
@@ -51,82 +60,89 @@ public class RegistrationActivity extends AppCompatActivity {
         toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
 
         viewModel = new ViewModelProvider(this).get(RegistrationViewModel.class);
-        if (savedInstanceState == null) {
-            showForm();
-        } else if (viewModel.getData() == null) {
-            // Android a fermé l'application en arrière-plan : la mémoire est vide,
-            // on reprend donc au formulaire au lieu de continuer sans données.
-            restartAtForm();
+        if (!viewModel.isStarted()) {
+            // Première ouverture, ou retour après fermeture par Android : on part du début.
+            viewModel.start();
+            replaceAll(isLogin() ? new PhoneFragment() : new AgeFragment());
         }
     }
 
-    private void restartAtForm() {
-        FragmentManager manager = getSupportFragmentManager();
-        manager.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
-        if (!(manager.findFragmentById(R.id.fragment_container)
-                instanceof RegistrationFormFragment)) {
-            showForm();
-        }
+    boolean isLogin() {
+        return getIntent().getBooleanExtra(EXTRA_LOGIN, false);
     }
 
-    private void showForm() {
-        getSupportFragmentManager().beginTransaction()
-                .replace(R.id.fragment_container, new RegistrationFormFragment())
-                .commit();
+    void onAgeAnswered(boolean adult) {
+        openStep(adult
+                ? ConsentFragment.newInstance(ConsentType.SERVICE)
+                : RegistrationStopFragment.newInstance(false));
     }
 
-    /** Appelé quand le formulaire est valide. */
-    void onFormCompleted() {
-        openStep(ConsentFragment.newInstance(ConsentType.PERSONAL_DATA),
-                ConsentType.PERSONAL_DATA.name());
-    }
-
-    /** Appelé quand l'utilisatrice a répondu à un consentement. */
     void onConsentAnswered(ConsentType type) {
-        ConsentType next = type.next();
-        if (next != null) {
-            openStep(ConsentFragment.newInstance(next), next.name());
+        if (type == ConsentType.SERVICE
+                && viewModel.getConsent(type) != ConsentStatus.ACCEPTED) {
+            // Un compte a besoin de cet accord. Les deux autres refus ne bloquent rien.
+            openStep(RegistrationStopFragment.newInstance(true));
             return;
         }
+        ConsentType next = type.next();
+        openStep(next != null ? ConsentFragment.newInstance(next) : new PhoneFragment());
+    }
 
-        if (viewModel.submit().isCreated()) {
-            // Inscription terminée : on vide l'historique pour que « retour » mène à l'accueil.
-            FragmentManager manager = getSupportFragmentManager();
-            manager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
-            manager.beginTransaction()
-                    .replace(R.id.fragment_container, new RegistrationResultFragment())
-                    .commit();
+    void onPhoneCompleted() {
+        openStep(new CodeFragment());
+    }
+
+    void onCodeConfirmed() {
+        hideKeyboard();
+        if (isLogin()) {
+            DemoSession.open(RegistrationViewModel.existingAccount());
+            HomeActivity.open(this);
         } else {
-            openStep(new RegistrationResultFragment(), null);
+            DemoSession.open(viewModel.createAccount());
+            replaceAll(new RegistrationResultFragment());
         }
     }
 
-    /** Revient au premier consentement ; les réponses déjà données restent modifiables. */
-    void reviewConsents() {
-        getSupportFragmentManager().popBackStack(ConsentType.PERSONAL_DATA.name(), 0);
+    /** Affiche un écran et vide l'historique : « retour » quitte alors le parcours. */
+    private void replaceAll(Fragment fragment) {
+        FragmentManager manager = getSupportFragmentManager();
+        manager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        manager.beginTransaction().replace(R.id.fragment_container, fragment).commit();
     }
 
-    private void openStep(Fragment fragment, String name) {
+    private void openStep(Fragment fragment) {
+        hideKeyboard();
         getSupportFragmentManager().beginTransaction()
                 .setReorderingAllowed(true)
                 .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out,
                         android.R.anim.fade_in, android.R.anim.fade_out)
                 .replace(R.id.fragment_container, fragment)
-                .addToBackStack(name)
+                .addToBackStack(null)
                 .commit();
+    }
+
+    private void hideKeyboard() {
+        WindowCompat.getInsetsController(getWindow(), toolbar)
+                .hide(WindowInsetsCompat.Type.ime());
+    }
+
+    /** Étape « téléphone » (fromEnd = 1) ou « code » (fromEnd = 0), comptée depuis la fin. */
+    void showStepFromEnd(int fromEnd) {
+        showStep((isLogin() ? LOGIN_STEPS : REGISTRATION_STEPS) - fromEnd);
     }
 
     /** Met à jour le titre et la barre de progression (étape numérotée à partir de 1). */
     void showStep(int step) {
-        toolbar.setTitle(getString(R.string.registration_step, step, STEP_COUNT));
+        int count = isLogin() ? LOGIN_STEPS : REGISTRATION_STEPS;
+        toolbar.setTitle(getString(R.string.registration_step, step, count));
         progress.setVisibility(View.VISIBLE);
-        progress.setMax(STEP_COUNT);
+        progress.setMax(count);
         progress.setProgressCompat(step, true);
     }
 
-    /** L'écran de résultat n'est pas une étape : pas de progression. */
+    /** Les écrans d'arrêt et de résultat ne sont pas des étapes : pas de progression. */
     void hideSteps() {
-        toolbar.setTitle(R.string.registration_title);
+        toolbar.setTitle(isLogin() ? R.string.login_title : R.string.registration_title);
         progress.setVisibility(View.GONE);
     }
 }

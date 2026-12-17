@@ -8,9 +8,11 @@
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Projet_CHIFAA">
+        android:theme="@style/Theme.Projet_CHIFAA"
+        tools:targetApi="33">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -27,6 +29,28 @@
             android:name=".registration.RegistrationActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Espace principal de l'utilisatrice : accueil et onglets. -->
+        <activity
+            android:name=".home.HomeActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Écrans sans onglet : profil, mes données, espace équipe. -->
+        <activity
+            android:name=".navigation.DetailActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Garde la langue choisie sur les téléphones antérieurs à Android 13. -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
     </application>
 
 </manifest>

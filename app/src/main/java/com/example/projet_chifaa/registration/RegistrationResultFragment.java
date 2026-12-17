@@ -2,17 +2,20 @@ package com.example.projet_chifaa.registration;
 
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Button;
 import android.widget.TextView;
 
+import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
 
 import com.example.projet_chifaa.R;
+import com.example.projet_chifaa.home.HomeActivity;
+import com.example.projet_chifaa.session.DemoAccount;
+import com.example.projet_chifaa.session.DemoSession;
+import com.example.projet_chifaa.ui.Dates;
 
-/** Dernier écran : résultat de l'inscription simulée et rappel des choix. */
+/** Dernier écran : identifiant pseudonyme et rappel des choix. */
 public class RegistrationResultFragment extends Fragment {
 
     public RegistrationResultFragment() {
@@ -22,34 +25,26 @@ public class RegistrationResultFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        RegistrationViewModel viewModel =
-                new ViewModelProvider(requireActivity()).get(RegistrationViewModel.class);
-        RegistrationData data = viewModel.getData();
-        RegistrationResult result = viewModel.getResult();
-        if (data == null || result == null) {
-            return; // L'activité est en train de revenir au formulaire.
+        DemoAccount account = DemoSession.getAccount();
+        if (account == null) {
+            return; // L'activité est en train de revenir au début du parcours.
         }
 
-        TextView title = view.findViewById(R.id.text_result_title);
-        TextView message = view.findViewById(R.id.text_result_message);
-        Button action = view.findViewById(R.id.button_result_action);
+        ((TextView) view.findViewById(R.id.text_result_title)).setText(account.nickname.isEmpty()
+                ? getString(R.string.result_title)
+                : getString(R.string.result_title_name, account.nickname));
+        ((TextView) view.findViewById(R.id.text_result_id)).setText(account.pseudonym);
 
-        if (result.isCreated()) {
-            title.setText(getString(R.string.result_success_title, data.firstName));
-            message.setText(getString(R.string.result_success_message, result.demoId));
-            action.setText(R.string.action_finish);
-            action.setOnClickListener(v -> requireActivity().finish());
-        } else {
-            title.setText(R.string.result_refused_title);
-            message.setText(R.string.result_refused_message);
-            action.setText(R.string.action_review_consents);
-            action.setOnClickListener(v ->
-                    ((RegistrationActivity) requireActivity()).reviewConsents());
-        }
+        showChoice(view, R.id.text_choice_service, account, ConsentType.SERVICE);
+        showChoice(view, R.id.text_choice_health, account, ConsentType.HEALTH_DATA);
+        showChoice(view, R.id.text_choice_survey, account, ConsentType.SURVEY);
 
-        showChoice(view, R.id.text_choice_personal, viewModel, ConsentType.PERSONAL_DATA);
-        showChoice(view, R.id.text_choice_health, viewModel, ConsentType.HEALTH_DATA);
-        showChoice(view, R.id.text_choice_notifications, viewModel, ConsentType.NOTIFICATIONS);
+        String date = Dates.full(requireContext(), account.consentDate);
+        ((TextView) view.findViewById(R.id.text_consent_record)).setText(
+                getString(R.string.result_consent_record, date, ConsentType.TEXT_VERSION));
+
+        view.findViewById(R.id.button_enter_app).setOnClickListener(v ->
+                HomeActivity.open(requireContext()));
     }
 
     @Override
@@ -58,11 +53,9 @@ public class RegistrationResultFragment extends Fragment {
         ((RegistrationActivity) requireActivity()).hideSteps();
     }
 
-    private void showChoice(View root, int viewId, RegistrationViewModel viewModel,
-                            ConsentType type) {
-        // Tout ce qui n'est pas un accord explicite est présenté comme un refus.
-        boolean accepted = viewModel.getConsent(type) == ConsentStatus.ACCEPTED;
-        String answer = getString(accepted ? R.string.consent_accepted : R.string.consent_refused);
+    private void showChoice(View root, @IdRes int viewId, DemoAccount account, ConsentType type) {
+        String answer = getString(account.hasConsent(type)
+                ? R.string.consent_accepted : R.string.consent_refused);
         ((TextView) root.findViewById(viewId)).setText(
                 getString(R.string.result_choice, getString(type.titleRes), answer));
     }

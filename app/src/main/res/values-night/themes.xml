@@ -12,6 +12,8 @@
         <item name="android:colorBackground">@color/night_background</item>
         <item name="colorOnBackground">@color/night_text_primary</item>
         <item name="colorSurface">@color/night_surface</item>
+        <item name="colorSurfaceContainerLow">@color/night_surface</item>
+        <item name="colorSurfaceContainer">@color/night_surface</item>
         <item name="colorSurfaceContainerHigh">@color/night_surface</item>
         <item name="colorSurfaceContainerHighest">@color/night_violet_container</item>
         <item name="colorOnSurface">@color/night_text_primary</item>

@@ -48,6 +48,8 @@ public class ConsentFragment extends Fragment {
         ((TextView) view.findViewById(R.id.text_consent_title)).setText(type.titleRes);
         ((TextView) view.findViewById(R.id.text_consent_description)).setText(type.descriptionRes);
         ((TextView) view.findViewById(R.id.text_consent_refusal)).setText(type.refusalRes);
+        ((TextView) view.findViewById(R.id.text_consent_version)).setText(
+                getString(R.string.consent_version, ConsentType.TEXT_VERSION));
 
         RadioGroup choices = view.findViewById(R.id.group_consent);
         View continueButton = view.findViewById(R.id.button_consent_continue);
@@ -83,7 +85,7 @@ public class ConsentFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        // Le formulaire est l'étape 1, le premier consentement l'étape 2.
+        // La question sur l'âge est l'étape 1, le premier consentement l'étape 2.
         ((RegistrationActivity) requireActivity()).showStep(getType().ordinal() + 2);
     }
 }

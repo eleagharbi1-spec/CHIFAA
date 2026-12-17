@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabe (droite à gauche). Traduction à faire relire avant toute utilisation réelle. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">شفاء</string>
+
+    <!-- Commun -->
+    <string name="action_back">رجوع</string>
+    <string name="action_continue">متابعة</string>
+    <!-- Nom de l'AUTRE langue, écrit dans cette langue. -->
+    <string name="action_switch_language">Français</string>
+    <string name="switch_language_description">تغيير لغة التطبيق إلى الفرنسية</string>
+    <string name="medical_limits">لا يقدّم تطبيق شفاء أي تشخيص ولا يحدّد أي جرعة دواء. لأي سؤال طبي، تحدّثي مع فريقك العلاجي.</string>
+
+    <!-- Bienvenue -->
+    <string name="welcome_title">مرحبًا بك في شفاء</string>
+    <string name="welcome_message">مساحة هادئة ولطيفة ترافقك على إيقاعك في مواجهة سرطان الثدي.</string>
+    <string name="action_create_account">إنشاء حسابي</string>
+    <string name="action_login">لديّ حساب</string>
+    <string name="demo_notice">نسخة تجريبية: استعملي بيانات وهمية. لا يتم إرسال أو حفظ أي شيء.</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_health">صحتي</string>
+    <string name="nav_health_description">مساري العلاجي ومتابعاتي والخصوبة</string>
+    <string name="nav_library">المكتبة</string>
+    <string name="nav_library_description">معلومات واضحة تقرئينها على مهلك</string>
+    <string name="nav_companion">الرفيق</string>
+    <string name="nav_companion_description">اطرحي أسئلتك واعثري على معلومة مفيدة</string>
+    <string name="nav_directory">الدليل</string>
+    <string name="nav_directory_description">البحث عن خدمة قريبة منك</string>
+    <string name="nav_profile">ملفي الشخصي</string>
+    <string name="nav_profile_description">الفئة العمرية والولاية واللغة</string>
+    <string name="nav_my_data">بياناتي</string>
+    <string name="nav_my_data_description">موافقاتي وتصدير بياناتي وحذفها</string>
+    <string name="nav_staff">فضاء الفريق</string>
+    <string name="nav_staff_description">مخصّص لأعضاء فريق شفاء</string>
+    <string name="action_logout">تسجيل الخروج</string>
+    <string name="coming_soon">ستتوفر هذه الشاشة مع الوحدة %1$s.</string>
+
+    <!-- Accueil -->
+    <string name="home_greeting">أهلًا بك</string>
+    <string name="home_greeting_name">أهلًا بك يا %1$s</string>
+    <string name="home_subtitle">ماذا تودّين أن تفعلي اليوم؟</string>
+
+    <!-- M1 : parcours -->
+    <string name="registration_title">التسجيل</string>
+    <string name="login_title">تسجيل الدخول</string>
+    <string name="registration_step">الخطوة %1$d من %2$d</string>
+
+    <!-- M1 : âge -->
+    <string name="age_title">قبل أن نبدأ</string>
+    <string name="age_question">هل عمرك 18 سنة أو أكثر؟</string>
+    <string name="age_yes">نعم، عمري 18 سنة أو أكثر</string>
+    <string name="age_no">لا، عمري أقل من 18 سنة</string>
+
+    <!-- M1 : consentements. TEXTES PROVISOIRES, voir values/strings.xml. -->
+    <string name="consent_intro">هذا الاختيار يعود إليك. خذي وقتك في القراءة.</string>
+    <string name="consent_accept">أوافق</string>
+    <string name="consent_refuse">أرفض</string>
+    <string name="consent_refusal_heading">في حالة الرفض</string>
+    <string name="consent_version">نسخة النص: %1$s</string>
+
+    <string name="consent_service_title">استعمال الخدمة</string>
+    <string name="consent_service_description">هل توافقين على أن يستعمل تطبيق شفاء رقم هاتفك لإنشاء حسابك وتسجيل دخولك؟ في بقية التطبيق، يُشار إليك بمعرّف خاص وليس برقم هاتفك أبدًا.</string>
+    <string name="consent_service_refusal">لن يكون من الممكن إنشاء حسابك لأنه يحتاج إلى هذه المعلومة.</string>
+
+    <string name="consent_health_title">البيانات الصحية</string>
+    <string name="consent_health_description">هل توافقين على أن يستعمل تطبيق شفاء المعلومات الصحية التي ستختارين مشاركتها لاحقًا، لتكون المرافقة ملائمة لك؟ لن نطلب منك اليوم أي معلومة صحية.</string>
+    <string name="consent_health_refusal">يُنشأ حسابك بشكل عادي، ويبقى الفضاء الصحي مخفيًا فقط.</string>
+
+    <string name="consent_survey_title">الاستبيان</string>
+    <string name="consent_survey_description">هل توافقين على الإجابة عن استبيانات قصيرة حول احتياجاتك ومدى رضاك، لمساعدتنا على تحسين تطبيق شفاء؟</string>
+    <string name="consent_survey_refusal">يُنشأ حسابك بشكل عادي، ولن يُعرض عليك أي استبيان.</string>
+
+    <!-- M1 : téléphone et code -->
+    <string name="phone_title">رقم هاتفك</string>
+    <string name="phone_subtitle_register">سيُستعمل فقط لتسجيل دخولك.</string>
+    <string name="phone_subtitle_login">أدخلي الرقم الذي استعملته عند التسجيل.</string>
+    <string name="phone_demo_notice">نسخة تجريبية: أدخلي رقمًا وهميًا. لن تُرسل أي رسالة قصيرة.</string>
+    <string name="label_phone">رقم الهاتف</string>
+    <string name="label_nickname">الاسم أو الكنية (اختياري)</string>
+    <string name="helper_nickname">لنرحّب بك. يمكنك ترك هذه الخانة فارغة.</string>
+    <string name="action_receive_code">الحصول على رمز</string>
+    <string name="code_title">رمزك</string>
+    <string name="code_subtitle">أدخلي الرمز المكوّن من 6 أرقام.</string>
+    <string name="code_demo_notice">نسخة تجريبية: لم تُرسل أي رسالة قصيرة. رمزك هو %1$s.</string>
+    <string name="label_code">رمز التحقق</string>
+    <string name="action_confirm_code">تأكيد</string>
+
+    <!-- M1 : erreurs -->
+    <string name="error_required">هذه الخانة إجبارية.</string>
+    <string name="error_name">استعملي الحروف والمسافات والشرطات والفواصل العليا فقط.</string>
+    <string name="error_phone">رقم غير صالح: من 8 إلى 15 رقمًا، مع علامة + عند الحاجة.</string>
+    <string name="error_code">هذا الرمز غير صحيح. تحقّقي منه وحاولي من جديد.</string>
+
+    <!-- M1 : arrêt du parcours. Aucun numéro ici : il doit être fourni par l'équipe CHIFAA. -->
+    <string name="stop_age_title">تطبيق شفاء مخصّص للبالغات</string>
+    <string name="stop_age_message">لا يمكنك إنشاء حساب في الوقت الحالي، لكنك لست وحدك. تحدّثي عمّا تعيشينه مع شخص بالغ تثقين به أو مع أحد مهنيي الصحة: يمكنهم الاستماع إليك وتوجيهك.</string>
+    <string name="stop_consent_title">نحترم اختيارك</string>
+    <string name="stop_consent_message">دون موافقتك على استعمال الخدمة، لم يتم إنشاء الحساب. يمكنك مراجعة اختيارك إن رغبت في ذلك.</string>
+    <string name="action_review_answer">مراجعة إجابتي</string>
+    <string name="action_go_home">العودة إلى الصفحة الأولى</string>
+
+    <!-- M1 : résultat -->
+    <string name="result_title">مرحبًا بك</string>
+    <string name="result_title_name">مرحبًا بك يا %1$s</string>
+    <string name="result_message">حسابك التجريبي جاهز.</string>
+    <string name="result_id_heading">معرّفك</string>
+    <string name="result_id_explanation">يشير إليك داخل التطبيق بدلًا من اسمك ورقم هاتفك.</string>
+    <string name="result_choices_heading">اختياراتك</string>
+    <string name="result_choice">%1$s: %2$s</string>
+    <string name="consent_accepted">موافقة</string>
+    <string name="consent_refused">رفض</string>
+    <string name="result_consent_record">سُجّلت الإجابات داخل التطبيق بتاريخ %1$s، نسخة النصوص %2$s.</string>
+    <string name="action_enter_app">اكتشاف فضائي</string>
+
+    <!-- M2 : profil -->
+    <string name="profile_intro">تساعدنا هذه الإجابات على اقتراح محتوى وخدمات تناسبك. يمكنك تغييرها في أي وقت.</string>
+    <string name="interface_language_heading">لغة التطبيق</string>
+    <string name="age_band_heading">فئتك العمرية</string>
+    <string name="age_band_18_29">من 18 إلى 29 سنة</string>
+    <string name="age_band_30_39">من 30 إلى 39 سنة</string>
+    <string name="age_band_40_49">من 40 إلى 49 سنة</string>
+    <string name="age_band_50_59">من 50 إلى 59 سنة</string>
+    <string name="age_band_60">60 سنة فأكثر</string>
+    <string name="governorate_heading">ولايتك</string>
+    <string name="label_governorate">اختاري الولاية</string>
+    <string name="preferred_language_heading">تفضّلين التواصل بـ…</string>
+    <string name="preferred_darija">الدارجة</string>
+    <string name="preferred_french">الفرنسية</string>
+    <string name="preferred_standard_arabic">العربية الفصحى</string>
+    <string name="preferred_mixed">مزيج منها</string>
+    <string name="error_choice_required">اختاري إجابة.</string>
+    <string name="action_save">حفظ</string>
+    <string name="profile_saved">تم تحديث ملفك الشخصي.</string>
+    <string name="unsaved_title">المغادرة دون حفظ؟</string>
+    <string name="unsaved_message">ستفقدين التغييرات التي قمت بها.</string>
+    <string name="action_keep_editing">مواصلة التعديل</string>
+    <string name="action_leave_without_saving">مغادرة</string>
+
+    <!-- Les 24 gouvernorats -->
+    <string name="governorate_tunis">تونس</string>
+    <string name="governorate_ariana">أريانة</string>
+    <string name="governorate_ben_arous">بن عروس</string>
+    <string name="governorate_manouba">منوبة</string>
+    <string name="governorate_nabeul">نابل</string>
+    <string name="governorate_zaghouan">زغوان</string>
+    <string name="governorate_bizerte">بنزرت</string>
+    <string name="governorate_beja">باجة</string>
+    <string name="governorate_jendouba">جندوبة</string>
+    <string name="governorate_kef">الكاف</string>
+    <string name="governorate_siliana">سليانة</string>
+    <string name="governorate_kairouan">القيروان</string>
+    <string name="governorate_kasserine">القصرين</string>
+    <string name="governorate_sidi_bouzid">سيدي بوزيد</string>
+    <string name="governorate_sousse">سوسة</string>
+    <string name="governorate_monastir">المنستير</string>
+    <string name="governorate_mahdia">المهدية</string>
+    <string name="governorate_sfax">صفاقس</string>
+    <string name="governorate_gafsa">قفصة</string>
+    <string name="governorate_tozeur">توزر</string>
+    <string name="governorate_kebili">قبلي</string>
+    <string name="governorate_gabes">قابس</string>
+    <string name="governorate_medenine">مدنين</string>
+    <string name="governorate_tataouine">تطاوين</string>
+
+    <!-- M3 : espace santé. Étapes du parcours et effets : PROVISOIRES, à aligner sur le catalogue. -->
+    <string name="prefer_not_to_say">أفضّل عدم الإجابة</string>
+    <string name="list_separator">،\u0020</string>
+    <string name="health_intro">مساحتك الخاصة. لا شيء إجباري: تشاركين فقط ما تريدين.</string>
+    <string name="journey_title">مساري العلاجي</string>
+    <string name="journey_description">أين وصلتِ، على مهلك</string>
+    <string name="journey_intro">لا توجد إجابة إجبارية. يمكنك تغيير إجاباتك في أي وقت.</string>
+    <string name="journey_saved">تم تحديث مسارك.</string>
+    <string name="cancer_heading">نوع السرطان</string>
+    <string name="cancer_breast">الثدي</string>
+    <string name="cancer_cervical">عنق الرحم</string>
+    <string name="cancer_other">نوع آخر</string>
+    <string name="phase_heading">مرحلة المسار</string>
+    <string name="phase_diagnosis">تشخيص حديث</string>
+    <string name="phase_waiting_treatment">في انتظار العلاج</string>
+    <string name="phase_in_treatment">في فترة العلاج</string>
+    <string name="phase_between_treatments">بين علاجين</string>
+    <string name="phase_follow_up">متابعة بعد العلاج</string>
+    <string name="phase_survivorship">ما بعد المرض</string>
+    <string name="phase_recurrence">عودة المرض</string>
+    <string name="period_heading">المدة منذ التشخيص</string>
+    <string name="period_under_1_year">أقل من سنة</string>
+    <string name="period_from_1_to_2_years">من سنة إلى سنتين</string>
+    <string name="period_from_3_to_5_years">من 3 إلى 5 سنوات</string>
+    <string name="period_over_5_years">أكثر من 5 سنوات</string>
+    <string name="year_heading">سنة التشخيص</string>
+    <string name="label_year">اختاري السنة</string>
+    <string name="treatments_heading">العلاجات</string>
+    <string name="treatments_hint">يمكن اختيار أكثر من إجابة.</string>
+    <string name="treatment_surgery">جراحة</string>
+    <string name="treatment_reconstruction">إعادة بناء الثدي</string>
+    <string name="treatment_chemotherapy">علاج كيميائي</string>
+    <string name="treatment_radiotherapy">علاج بالأشعة</string>
+    <string name="treatment_hormone_therapy">علاج هرموني</string>
+    <string name="treatment_targeted_therapy">علاج موجّه</string>
+    <string name="treatment_immunotherapy">علاج مناعي</string>
+    <string name="facility_heading">أين تتم متابعتك؟</string>
+    <string name="facility_public_hospital">مستشفى عمومي</string>
+    <string name="facility_private_clinic">مصحة خاصة</string>
+    <string name="facility_abroad">في الخارج</string>
+    <string name="checkin_title">متابعة جديدة</string>
+    <string name="checkin_description">تسجيل ما تشعرين به</string>
+    <string name="label_checkin_date">تاريخ المتابعة</string>
+    <string name="effects_heading">بماذا شعرتِ؟</string>
+    <string name="effects_hint">ضعي علامة على ما يخصّك. إن لم تشعري بشيء، احفظي دون وضع أي علامة.</string>
+    <string name="effect_fatigue">تعب</string>
+    <string name="effect_pain">آلام</string>
+    <string name="effect_nausea">غثيان</string>
+    <string name="effect_appetite_loss">فقدان الشهية</string>
+    <string name="effect_hair_loss">تساقط الشعر</string>
+    <string name="effect_hot_flashes">هبّات ساخنة</string>
+    <string name="effect_sleep_trouble">اضطرابات النوم</string>
+    <string name="effect_low_mood">انخفاض المعنويات</string>
+    <string name="effect_arm_swelling">تورّم الذراع</string>
+    <string name="effect_skin_changes">تغيّرات في الجلد</string>
+    <string name="effect_numbness">تنميل</string>
+    <string name="checkin_advice">لا تعوّض هذه المتابعة رأي الطبيب. إذا أقلقك أي عرض، تحدّثي مع فريقك العلاجي.</string>
+    <string name="checkin_saved">تم حفظ متابعتك.</string>
+    <string name="history_title">متابعاتي</string>
+    <string name="history_description">تطوّر متابعاتك</string>
+    <string name="history_chart_title">عدد الأعراض في كل متابعة</string>
+    <string name="history_chart_subtitle">آخر متابعاتك</string>
+    <string name="history_list_title">كل متابعاتي</string>
+    <string name="history_point">%1$s: %2$s</string>
+    <string name="no_effect">لا توجد أعراض</string>
+    <string name="history_empty_title">لا توجد متابعات بعد</string>
+    <string name="history_empty_message">ستظهر متابعاتك هنا. ابدئي متى أردتِ.</string>
+    <string name="action_first_checkin">إضافة متابعة</string>
+    <string name="fertility_title">الخصوبة</string>
+    <string name="fertility_description">معلومات، إن رغبتِ في ذلك</string>
+    <string name="fertility_question">هل ترغبين في معلومات حول الخصوبة؟</string>
+    <string name="fertility_intro">هذا موضوع شخصي. يمكنك تغيير إجابتك في أي وقت.</string>
+    <string name="fertility_yes">نعم</string>
+    <string name="fertility_no">لا</string>
+    <string name="fertility_respected">تم تسجيل ذلك. لن نقترح عليك هنا أي معلومة حول هذا الموضوع.</string>
+    <string name="fertility_sheets_heading">بطاقات لك</string>
+    <string name="fictional_content">محتوى وهمي – غير مصادق عليه</string>
+    <plurals name="effect_count" tools:ignore="ImpliedQuantity">
+        <item quantity="zero">لا توجد أعراض</item>
+        <item quantity="one">عرض واحد</item>
+        <item quantity="two">عرضان</item>
+        <item quantity="few">%1$d أعراض</item>
+        <item quantity="many">%1$d عرضًا</item>
+        <item quantity="other">%1$d عرض</item>
+    </plurals>
+
+    <!-- M4 : bibliothèque et fiche. Sujets PROVISOIRES. -->
+    <string name="search_sheets">البحث عن بطاقة</string>
+    <string name="filter_topic_heading">الموضوع</string>
+    <string name="filter_language_heading">اللغة</string>
+    <string name="filter_all_topics">الكل</string>
+    <string name="filter_all_languages">الكل</string>
+    <string name="topic_appointments">المواعيد</string>
+    <string name="topic_daily_life">الحياة اليومية</string>
+    <string name="topic_emotions">المشاعر</string>
+    <string name="topic_loved_ones">المقرّبون</string>
+    <string name="topic_rights">الحقوق والإجراءات</string>
+    <string name="topic_fertility">الخصوبة</string>
+    <string name="sheet_status_draft">مسودة</string>
+    <string name="sheet_status_approved">معتمدة سريريًا</string>
+    <string name="sheet_status_retired">مسحوبة</string>
+    <string name="evidence_high">مرتفع</string>
+    <string name="evidence_moderate">متوسط</string>
+    <string name="evidence_low">ضعيف</string>
+    <string name="evidence_expert_opinion">رأي خبير</string>
+    <string name="library_empty">لا توجد بطاقة تطابق بحثك.</string>
+    <string name="action_clear_filters">عرض كل البطاقات</string>
+    <string name="sheet_title">بطاقة</string>
+    <string name="sheet_info">%1$s · %2$s</string>
+    <string name="sheet_offline">متاحة دون اتصال</string>
+    <string name="sheet_fictional_notice">محتوى وهمي – غير مصادق عليه. هذه البطاقة للعرض التجريبي ولا تعوّض رأي الطبيب.</string>
+    <string name="sheet_about_heading">حول هذه البطاقة</string>
+    <string name="sheet_source">المصدر</string>
+    <string name="sheet_review_date">تاريخ المراجعة</string>
+    <string name="sheet_expiry_date">المراجعة القادمة قبل</string>
+    <string name="sheet_evidence">مستوى الدليل</string>
+    <string name="sheet_reference_heading">المرجع</string>
+    <string name="sheet_reference">%1$s · %2$s · %3$s</string>
+    <string name="about_title">حول شفاء</string>
+    <string name="about_intro">يرافق تطبيق شفاء النساء المصابات بسرطان الثدي.</string>
+    <string name="about_content_heading">ما الذي يتضمنه المشروع</string>
+    <string name="about_companion">رفيق للمحادثة بالدارجة أو الفرنسية أو العربية الفصحى.</string>
+    <string name="about_library">محتوى طبي يصادق عليه أطباء.</string>
+    <string name="about_game">لعبة تثقيفية.</string>
+    <string name="about_directory">دليل للخدمات.</string>
+    <string name="about_limits_heading">حدوده</string>
+    <string name="about_limits">لا يقدّم التطبيق أي تشخيص، ويوجّهك إلى شخص مختص عند الشعور بالضيق.</string>
+    <string name="about_project_heading">مشروع طلابي</string>
+    <string name="about_project">شفاء تطبيق للهاتف صمّمه وطوّره طلبة. في هذه النسخة التجريبية، كل البيانات والبطاقات وهمية.</string>
+    <plurals name="sheet_count" tools:ignore="ImpliedQuantity">
+        <item quantity="zero">لا توجد بطاقات</item>
+        <item quantity="one">بطاقة واحدة</item>
+        <item quantity="two">بطاقتان</item>
+        <item quantity="few">%1$d بطاقات</item>
+        <item quantity="many">%1$d بطاقة</item>
+        <item quantity="other">%1$d بطاقة</item>
+    </plurals>
+</resources>
