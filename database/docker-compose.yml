@@ -18,6 +18,8 @@ services:
       # Exécutés dans l'ordre alphabétique, seulement si le volume est vide.
       - ./sql:/docker-entrypoint-initdb.d:ro
       - ./tests:/tests:ro
+      # En écriture : generate_dictionary.sql y régénère le dictionnaire.
+      - ./docs:/docs
     healthcheck:
       # Via TCP : pendant l'initialisation, le serveur n'écoute pas encore sur le réseau.
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]

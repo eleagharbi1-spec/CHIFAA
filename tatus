@@ -1,0 +1,34 @@
+d34bb98 | eleagharbi1-spec <eleagharbi1@gmail.com> | eleagharbi1-spec <eleagharbi1@gmail.com>
+Base de données : ajouter PostgreSQL et le schéma de l'inscription M1
+
+- docker-compose : PostgreSQL 16, accessible en local uniquement
+- Tables users, identities (chiffrée) et consents (historique)
+- Fonctions d'inscription, de connexion et de lecture d'identité
+- Rôle chifaa_app sans accès direct aux données personnelles
+- Tests SQL et documentation ; noms provisoires avant le catalogue v0.5
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+8c902c9 | eleagharbi1-spec <eleagharbi1@gmail.com> | eleagharbi1-spec <eleagharbi1@gmail.com>
+Base de données : poser la structure du dossier et la documentation
+
+- README : périmètre, arborescence prévue et conventions
+- .env.example : variables PostgreSQL avec valeurs factices
+- .gitignore : exclure .env et les fichiers Python générés
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+1508223 | eleagharbi1-spec <eleagharbi1@gmail.com> | eleagharbi1-spec <eleagharbi1@gmail.com>
+M1 : ajouter l'inscription simulée avec consentements séparés
+
+- Accueil et formulaire avec validation des champs et âge minimum de 18 ans
+- Trois consentements indépendants, jamais accordés par défaut
+- Inscription simulée : aucune donnée envoyée ni enregistrée
+- Thème rose, blanc et violet, clair et sombre
+- Tests unitaires et tests d'interface du parcours
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+db5aa2b | eleagharbi1-spec <eleagharbi1@gmail.com> | eleagharbi1-spec <eleagharbi1@gmail.com>
+Initial commit - CHIFAA Android project
+

@@ -26,104 +26,135 @@ BEGIN
 END $$;
 
 -- Inscription de référence ; chaque test remplace un seul argument.
+-- Les numéros commencent par +2160 : ils ne sont attribués à personne.
 CREATE FUNCTION pg_temp.reg(
-    email TEXT DEFAULT 'Test@Exemple.com', birth DATE DEFAULT '1985-05-15',
-    personal BOOLEAN DEFAULT true, health BOOLEAN DEFAULT false, notif BOOLEAN DEFAULT true,
-    pwd TEXT DEFAULT '$2b$12$hashfictifhashfictifhashfictif', phone TEXT DEFAULT '+21600000000',
-    first TEXT DEFAULT 'شفاء', version TEXT DEFAULT 'v0-provisoire') RETURNS UUID
+    phone TEXT DEFAULT '+21600000001', nickname TEXT DEFAULT 'شفاء',
+    age TEXT DEFAULT '40–49', gov TEXT DEFAULT 'TN-51', lang TEXT DEFAULT 'Darija',
+    adult BOOLEAN DEFAULT true, service BOOLEAN DEFAULT true,
+    health BOOLEAN DEFAULT false, survey BOOLEAN DEFAULT true,
+    version TEXT DEFAULT 'v0.1') RETURNS UUID
 LANGUAGE sql AS $$
-    SELECT public.register_user(first, 'Fictive', email, phone, birth, pwd,
-                                personal, health, notif, version);
+    SELECT public.register_user(phone, nickname, age, gov, lang, adult,
+                                service, health, survey, version);
+$$;
+
+-- Consentements actifs d'une personne, par ordre alphabétique.
+CREATE FUNCTION pg_temp.given(p_user UUID) RETURNS TEXT
+LANGUAGE sql AS $$
+    SELECT string_agg(consent_purpose, ',' ORDER BY consent_purpose)
+    FROM public.consents WHERE user_pid = p_user AND consent_status = 'Given';
 $$;
 
 -- Les fonctions de test sont interdites par défaut, comme toutes les autres.
 GRANT EXECUTE ON FUNCTION
-    pg_temp.expect_error(TEXT, TEXT, TEXT),
-    pg_temp.reg(TEXT, DATE, BOOLEAN, BOOLEAN, BOOLEAN, TEXT, TEXT, TEXT, TEXT)
+    pg_temp.expect_error(TEXT, TEXT, TEXT), pg_temp.given(UUID),
+    pg_temp.reg(TEXT, TEXT, TEXT, TEXT, TEXT, BOOLEAN, BOOLEAN, BOOLEAN, BOOLEAN, TEXT)
 TO chifaa_app;
 
 -- Tout est exécuté avec les droits réels de l'application.
 SET LOCAL ROLE chifaa_app;
 
--- 1. Inscription valide : identité relue, e-mail normalisé, consentements indépendants.
+-- 1. Inscription valide : profil, connexion et consentements indépendants.
 DO $$
-DECLARE v UUID := pg_temp.reg(); r RECORD;
+DECLARE v UUID := pg_temp.reg();
 BEGIN
-    SELECT * INTO STRICT r FROM get_identity(v);
-    ASSERT r.first_name = 'شفاء' AND r.email = 'test@exemple.com'
-       AND r.phone = '+21600000000' AND r.birth_date = '1985-05-15', 'identité';
-    ASSERT (SELECT user_id FROM find_login(' TEST@exemple.com ')) = v, 'connexion';
-    ASSERT NOT EXISTS (SELECT FROM find_login('autre@exemple.com')), 'compte inconnu';
-    ASSERT (SELECT string_agg(consent_type || '=' || granted, ',' ORDER BY consent_type)
-            FROM current_consents WHERE user_id = v)
-         = 'PERSONAL_DATA=true,HEALTH_DATA=false,NOTIFICATIONS=true', 'consentements';
+    ASSERT (SELECT (age_band, governorate, preferred_language, access_channel)::TEXT
+            FROM users WHERE user_pid = v) = '(40–49,TN-51,Darija,App)', 'profil';
+    ASSERT find_login('+21600000001') = v, 'connexion';
+    ASSERT find_login('+21600000099') IS NULL, 'compte inconnu';
+    ASSERT pg_temp.given(v) = 'Service use,Survey', 'consentements';
+    ASSERT NOT has_consent(v, 'Health data'), 'santé jamais supposée';
+    ASSERT (SELECT bool_and(consent_id ~ '^CS-[0-9]{5}$' AND capture_method = 'In-app')
+            FROM consents WHERE user_pid = v), 'format du registre';
 
-    -- Changer d'avis : la dernière réponse compte, l'historique reste.
-    INSERT INTO consents (user_id, consent_type, granted, text_version)
-    VALUES (v, 'NOTIFICATIONS', false, 'v0-provisoire');
-    ASSERT NOT (SELECT granted FROM current_consents
-                WHERE user_id = v AND consent_type = 'NOTIFICATIONS'), 'retrait';
-    ASSERT (SELECT granted FROM current_consents
-            WHERE user_id = v AND consent_type = 'PERSONAL_DATA'), 'indépendance';
-    ASSERT (SELECT count(*) FROM consents WHERE user_id = v) = 4, 'historique';
+    -- Retirer un accord ne touche pas aux autres, et l'historique reste.
+    PERFORM withdraw_consent(v, 'Survey');
+    ASSERT pg_temp.given(v) = 'Service use', 'retrait indépendant';
+    PERFORM give_consent(v, 'Survey', 'v0.1');
+    ASSERT pg_temp.given(v) = 'Service use,Survey', 'nouvel accord';
+    ASSERT (SELECT count(*) FROM consents WHERE user_pid = v) = 3, 'historique';
+
+    -- Même version : rien à refaire. Nouvelle version : l'ancien accord expire.
+    PERFORM give_consent(v, 'Service use', 'v0.1');
+    ASSERT (SELECT count(*) FROM consents WHERE user_pid = v) = 3, 'doublon évité';
+    PERFORM give_consent(v, 'Service use', 'v0.2');
+    ASSERT (SELECT string_agg(consent_version || '=' || consent_status, ',' ORDER BY consent_id)
+            FROM consents WHERE user_pid = v AND consent_purpose = 'Service use')
+         = 'v0.1=Expired,v0.2=Given', 'nouvelle version';
 END $$;
 
--- 2. Âge : 18 ans aujourd'hui est accepté, 18 ans demain est refusé.
-SELECT pg_temp.reg('majeure@exemple.com', (current_date - INTERVAL '18 years')::DATE) \g /dev/null
-SELECT pg_temp.expect_error('mineure', '23514',
-    $q$SELECT pg_temp.reg('m@exemple.com', (current_date - INTERVAL '18 years')::DATE + 1)$q$) \g /dev/null
+-- 2. Le surnom est facultatif ; une réponse absente vaut refus.
+DO $$
+DECLARE v UUID := pg_temp.reg('+21600000002', nickname => '  ', health => NULL, survey => NULL);
+BEGIN
+    ASSERT pg_temp.given(v) = 'Service use', 'réponse absente';
+END $$;
 
 -- 3. Refus attendus.
 SELECT pg_temp.expect_error(label, state, query) FROM (VALUES
-    ('e-mail en double',         '23505', $q$SELECT pg_temp.reg('TEST@EXEMPLE.COM')$q$),
-    ('e-mail invalide',          '23514', $q$SELECT pg_temp.reg('nom@exemple')$q$),
-    ('e-mail absent',            '23514', $q$SELECT pg_temp.reg(NULL)$q$),
-    ('date absente',             '23514', $q$SELECT pg_temp.reg('a@exemple.com', birth => NULL)$q$),
-    ('date trop ancienne',       '23514', $q$SELECT pg_temp.reg('a@exemple.com', birth => '1800-01-01')$q$),
-    ('téléphone invalide',       '23514', $q$SELECT pg_temp.reg('a@exemple.com', phone => '123')$q$),
-    ('prénom vide',              '23514', $q$SELECT pg_temp.reg('a@exemple.com', first => '  ')$q$),
-    ('mot de passe en clair',    '23514', $q$SELECT pg_temp.reg('a@exemple.com', pwd => 'Exemple-2026')$q$),
-    ('données perso. refusées',  '23514', $q$SELECT pg_temp.reg('a@exemple.com', personal => false)$q$),
-    ('santé sans réponse',       '23514', $q$SELECT pg_temp.reg('a@exemple.com', health => NULL)$q$),
-    ('notif. sans réponse',      '23514', $q$SELECT pg_temp.reg('a@exemple.com', notif => NULL)$q$),
-    ('version de texte absente', '23502', $q$SELECT pg_temp.reg('a@exemple.com', version => NULL)$q$),
+    ('mineure',                  'P0001', $q$SELECT pg_temp.reg('+21600000009', adult => false)$q$),
+    ('âge sans réponse',         'P0001', $q$SELECT pg_temp.reg('+21600000009', adult => NULL)$q$),
+    ('service refusé',           'P0001', $q$SELECT pg_temp.reg('+21600000009', service => false)$q$),
+    ('service sans réponse',     'P0001', $q$SELECT pg_temp.reg('+21600000009', service => NULL)$q$),
+    ('téléphone en double',      '23505', $q$SELECT pg_temp.reg()$q$),
+    ('téléphone trop court',     'P0001', $q$SELECT pg_temp.reg('+123')$q$),
+    ('téléphone sans indicatif', 'P0001', $q$SELECT pg_temp.reg('00000009')$q$),
+    ('téléphone absent',         'P0001', $q$SELECT pg_temp.reg(NULL)$q$),
+    ('tranche d''âge inconnue',  '23514', $q$SELECT pg_temp.reg('+21600000009', age => '12-17')$q$),
+    ('gouvernorat inconnu',      '23514', $q$SELECT pg_temp.reg('+21600000009', gov => 'TN-99')$q$),
+    ('langue absente',           '23502', $q$SELECT pg_temp.reg('+21600000009', lang => NULL)$q$),
+    ('version mal formée',       '23514', $q$SELECT pg_temp.reg('+21600000009', version => '1')$q$),
+    ('version absente',          '23502', $q$SELECT pg_temp.reg('+21600000009', version => NULL)$q$),
+    ('finalité non proposée',    'P0001', $q$SELECT give_consent(gen_random_uuid(), 'Recording', 'v0.1')$q$),
     -- Droits de l'application.
-    ('lire users',               '42501', 'SELECT * FROM users'),
     ('lire identities',          '42501', 'SELECT * FROM identities'),
-    ('écrire users',             '42501', $q$INSERT INTO users (email_hash, password_hash) VALUES ('x', 'x')$q$),
-    ('modifier un consentement', '42501', 'UPDATE consents SET granted = true'),
+    ('créer un profil seul',     '42501', $q$INSERT INTO users (age_band, governorate, preferred_language, age_confirmed_18plus)
+                                             VALUES ('40–49', 'TN-51', 'MSA', true)$q$),
+    ('supprimer un profil',      '42501', 'DELETE FROM users'),
+    ('modifier un consentement', '42501', $q$UPDATE consents SET consent_status = 'Given'$q$),
     ('supprimer un consentement','42501', 'DELETE FROM consents'),
-    ('antidater un consentement','42501', $q$INSERT INTO consents (user_id, consent_type, granted, text_version, recorded_at)
-                                             SELECT user_id, consent_type, true, 'x', '2000-01-01' FROM consents LIMIT 1$q$),
+    ('ajouter un consentement',  '42501', $q$INSERT INTO consents (consent_purpose, consent_version, consent_status, capture_method)
+                                             VALUES ('Survey', 'v0.1', 'Given', 'In-app')$q$),
     ('lire la clé',              '42501', 'SELECT session_key()'),
-    ('déchiffrer directement',   '42501', $q$SELECT decrypt_value('x')$q$)
+    ('chiffrer directement',     '42501', $q$SELECT encrypt_value('x')$q$),
+    ('déchiffrer directement',   '42501', $q$SELECT decrypt_value('x')$q$),
+    ('calculer une empreinte',   '42501', $q$SELECT hash_phone('x')$q$)
 ) AS t (label, state, query) \g /dev/null
 
 -- 4. Une inscription refusée ne laisse aucune trace.
 DO $$ BEGIN
-    ASSERT NOT EXISTS (SELECT FROM find_login('a@exemple.com')), 'compte partiel';
+    ASSERT find_login('+21600000009') IS NULL, 'compte partiel';
 END $$;
 
 -- 5. Côté administrateur : rien de lisible en base, historique protégé.
 RESET ROLE;
-SELECT pg_temp.expect_error('réécrire l''historique', 'P0001',
-    'UPDATE consents SET granted = true') \g /dev/null
-DO $$ BEGIN
-    ASSERT NOT EXISTS (SELECT FROM identities i WHERE strpos(i::TEXT, encode('Fictive', 'hex')) > 0
-                       OR strpos(i::TEXT, encode('test@exemple.com', 'hex')) > 0), 'donnée en clair';
+SELECT pg_temp.expect_error('réécrire une version', 'P0001',
+    $q$UPDATE consents SET consent_version = 'v9.9'$q$) \g /dev/null
+SELECT pg_temp.expect_error('annuler un retrait', 'P0001',
+    $q$UPDATE consents SET consent_status = 'Given', withdrawn_at = NULL
+       WHERE consent_status = 'Withdrawn'$q$) \g /dev/null
+DO $$
+DECLARE r RECORD;
+BEGIN
+    ASSERT NOT EXISTS (SELECT FROM identities i
+                       WHERE strpos(i::TEXT, encode('+21600000001', 'hex')) > 0
+                          OR strpos(i::TEXT, encode(convert_to('شفاء', 'UTF8'), 'hex')) > 0
+                          OR strpos(i::TEXT, '+21600000001') > 0), 'donnée en clair';
+    SELECT * INTO STRICT r FROM identities WHERE user_pid = find_login('+21600000001');
+    ASSERT decrypt_value(r.phone_number_enc) = '+21600000001'
+       AND decrypt_value(r.display_name_enc) = 'شفاء', 'déchiffrement';
+    ASSERT (SELECT display_name_enc IS NULL FROM identities
+            WHERE user_pid = find_login('+21600000002')), 'surnom vide';
 END $$;
 
 -- 6. Sans clé ou avec une mauvaise clé : aucun accès.
 SELECT set_config('app.encryption_key', '', true) \g /dev/null
-SELECT pg_temp.expect_error('clé absente', 'P0001', $q$SELECT * FROM find_login('test@exemple.com')$q$) \g /dev/null
+SELECT pg_temp.expect_error('clé absente', 'P0001', $q$SELECT find_login('+21600000001')$q$) \g /dev/null
 SELECT set_config('app.encryption_key', 'une-autre-cle-de-test-0123456789-xyz', true) \g /dev/null
 SELECT pg_temp.expect_error('mauvaise clé', '39000',
-    'SELECT g.* FROM users u, get_identity(u.id) g') \g /dev/null
-
--- 7. Supprimer un compte efface aussi l'identité et les consentements.
-DELETE FROM users;
+    'SELECT decrypt_value(phone_number_enc) FROM identities') \g /dev/null
 DO $$ BEGIN
-    ASSERT NOT EXISTS (SELECT FROM identities) AND NOT EXISTS (SELECT FROM consents), 'effacement';
+    ASSERT find_login('+21600000001') IS NULL, 'connexion avec une mauvaise clé';
 END $$;
 
 ROLLBACK;

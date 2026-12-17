@@ -1,0 +1,144 @@
+table,colonne,type,clé,contraintes,valeurs autorisées,jeu de données,attribut catalogue,description,sensibilité
+users,user_pid,UUID,PK,NOT NULL ; DEFAULT gen_random_uuid(),,à compléter,à compléter,"Identifiant pseudonyme, utilisé dans toutes les autres tables",pseudonyme
+users,age_band,VARCHAR(10),,NOT NULL,"18–29, 30–39, 40–49, 50–59, 60+",à compléter,à compléter,Tranche d'âge,pseudonyme
+users,governorate,CHAR(5),,NOT NULL,"TN-11, TN-12, TN-13, TN-14, TN-21, TN-22, TN-23, TN-31, TN-32, TN-33, TN-34, TN-41, TN-42, TN-43, TN-51, TN-52, TN-53, TN-61, TN-71, TN-72, TN-73, TN-81, TN-82, TN-83",à compléter,à compléter,Gouvernorat de résidence (ISO 3166-2:TN),pseudonyme
+users,preferred_language,VARCHAR(10),,NOT NULL,"Darija, French, MSA, Mixed",à compléter,à compléter,Langue préférée,pseudonyme
+users,access_channel,VARCHAR(10),,,"App, Web, WhatsApp, Voice",à compléter,à compléter,Canal d'accès,pseudonyme
+users,age_confirmed_18plus,BOOLEAN,,NOT NULL ; CHECK (age_confirmed_18plus),,à compléter,à compléter,Confirmation de majorité,pseudonyme
+users,registration_date,DATE,,NOT NULL ; DEFAULT CURRENT_DATE ; CHECK (last_active_date >= registration_date),,à compléter,à compléter,Date d'inscription,pseudonyme
+users,last_active_date,DATE,,CHECK (last_active_date >= registration_date),,à compléter,à compléter,"Dernière activité, sert au calcul de la conservation",pseudonyme
+identities,identity_record_id,UUID,PK,NOT NULL ; DEFAULT gen_random_uuid(),,à compléter,à compléter,Identifiant de l'enregistrement,technique
+identities,user_pid,UUID,FK → users.user_pid,NOT NULL ; UNIQUE ; ON DELETE CASCADE,,à compléter,à compléter,Lien 1-1 avec le profil,pseudonyme
+identities,phone_number_enc,BYTEA,,NOT NULL,,à compléter,à compléter,Numéro de téléphone chiffré,identifiante
+identities,phone_hash,CHAR(64),,NOT NULL ; UNIQUE,,à compléter,à compléter,"Empreinte HMAC du numéro, pour la connexion sans déchiffrer",identifiante
+identities,display_name_enc,BYTEA,,,,à compléter,à compléter,"Nom ou surnom chiffré, facultatif",identifiante
+identities,created_at,TIMESTAMPTZ,,NOT NULL ; DEFAULT now(),,à compléter,à compléter,Date de création,technique
+consents,consent_id,VARCHAR(8),PK,"NOT NULL ; DEFAULT ('CS-' || lpad((nextval('consent_seq')), 5, '0')) ; CHECK (consent_id ~ '^CS-[0-9]{5}$')",,à compléter,à compléter,Identifiant du consentement,technique
+consents,user_pid,UUID,FK → users.user_pid,ON DELETE SET NULL,,à compléter,à compléter,"Personne concernée, vidé à la suppression du compte",pseudonyme
+consents,consent_purpose,VARCHAR(25),,NOT NULL,"Service use, Health data, AI training reuse, Research interview, Survey, Usability test, Recording",à compléter,à compléter,Finalité couverte,pseudonyme
+consents,consent_version,VARCHAR(10),,NOT NULL ; CHECK (consent_version ~ '^v[0-9]+\.[0-9]+$'),,à compléter,à compléter,Version du texte accepté,technique
+consents,consent_status,VARCHAR(10),,NOT NULL ; CHECK (consent_status <> 'Withdrawn' OR withdrawn_at IS NOT NULL),"Given, Withdrawn, Expired",à compléter,à compléter,Statut actuel,pseudonyme
+consents,given_at,TIMESTAMPTZ,,NOT NULL ; DEFAULT now() ; CHECK (withdrawn_at >= given_at),,à compléter,à compléter,Date du consentement (UTC),pseudonyme
+consents,withdrawn_at,TIMESTAMPTZ,,CHECK (consent_status <> 'Withdrawn' OR withdrawn_at IS NOT NULL) ; CHECK (withdrawn_at >= given_at),,à compléter,à compléter,Date du retrait (UTC),pseudonyme
+consents,capture_method,VARCHAR(20),,NOT NULL,"In-app, Written form, Recorded verbal",à compléter,à compléter,Mode de recueil,technique
+staff,staff_id,VARCHAR(10),PK,NOT NULL ; CHECK (staff_id ~ '^[A-Z]{2}-[0-9]{2}$'),,à compléter,à compléter,Code du membre de l'équipe,technique
+staff,login,VARCHAR(100),,NOT NULL ; UNIQUE,,à compléter,à compléter,Identifiant de connexion,technique
+staff,password_hash,VARCHAR(255),,NOT NULL,,à compléter,à compléter,Mot de passe haché (bcrypt ou Argon2),technique
+staff,role,VARCHAR(20),,NOT NULL,"Data steward, Clinical reviewer, Safety reviewer, Content team, Admin",à compléter,à compléter,Rôle,technique
+staff,mfa_enabled,BOOLEAN,,NOT NULL ; DEFAULT true,,à compléter,à compléter,Double authentification activée,technique
+staff,active,BOOLEAN,,NOT NULL ; DEFAULT true,,à compléter,à compléter,Compte actif,technique
+staff,created_at,TIMESTAMPTZ,,NOT NULL ; DEFAULT now(),,à compléter,à compléter,Date de création,technique
+kb_items,content_id,VARCHAR(7),PK,"NOT NULL ; DEFAULT ('KB-' || lpad((nextval('kb_seq')), 4, '0')) ; CHECK (content_id ~ '^KB-[0-9]{4}$') ; CHECK (superseded_by <> content_id)",,à compléter,à compléter,Identifiant de la fiche,technique
+kb_items,clinical_reviewer,VARCHAR(10),FK → staff.staff_id,ON DELETE RESTRICT ; CHECK (approval_status <> 'Clinically approved' OR review_date IS NOT NULL AND clinical_reviewer IS NOT NULL),,à compléter,à compléter,Code du clinicien relecteur,technique
+kb_items,superseded_by,VARCHAR(7),FK → kb_items.content_id,ON DELETE SET NULL ; CHECK (superseded_by <> content_id),,à compléter,à compléter,Fiche qui remplace celle-ci,technique
+kb_items,title,VARCHAR(200),,NOT NULL,,à compléter,à compléter,Titre,technique
+kb_items,topic,VARCHAR(50),,NOT NULL,,à compléter,à compléter,"Sujet, liste à fixer (Q-08)",technique
+kb_items,content_text,TEXT,,NOT NULL,,à compléter,à compléter,Texte de la fiche,technique
+kb_items,language,VARCHAR(10),,NOT NULL,"Darija, French, MSA",à compléter,à compléter,Langue de cette version,technique
+kb_items,source_type,VARCHAR(25),,NOT NULL,"Guideline, Peer-reviewed, Institutional, Expert review, Patient organisation",à compléter,AT-044,Type de source,technique
+kb_items,source_reference,TEXT,,NOT NULL,,à compléter,à compléter,Citation ou URL de la source,technique
+kb_items,evidence_level,VARCHAR(20),,,"High, Moderate, Low, Expert opinion",à compléter,à compléter,Niveau de preuve,technique
+kb_items,local_applicability,VARCHAR(20),,,"Applies, Needs adaptation, Not applicable",à compléter,à compléter,Adaptation au contexte tunisien,technique
+kb_items,content_version,VARCHAR(10),,NOT NULL ; CHECK (content_version ~ '^v[0-9]+\.[0-9]+$'),,à compléter,à compléter,Version de la fiche,technique
+kb_items,approval_status,VARCHAR(20),,NOT NULL ; DEFAULT 'Draft' ; CHECK (approval_status <> 'Clinically approved' OR review_date IS NOT NULL AND clinical_reviewer IS NOT NULL),"Draft, Clinically approved, Retired",à compléter,à compléter,Statut de validation,technique
+kb_items,review_date,DATE,,CHECK (approval_status <> 'Clinically approved' OR review_date IS NOT NULL AND clinical_reviewer IS NOT NULL) ; CHECK (expiry_date > review_date),,à compléter,à compléter,Date de revue,technique
+kb_items,expiry_date,DATE,,CHECK (expiry_date > review_date),,à compléter,à compléter,Date de nouvelle revue,technique
+kb_items,is_fictional,BOOLEAN,,NOT NULL ; DEFAULT true,,à compléter,à compléter,Contenu fictif pour le projet,technique
+organisations,org_id,VARCHAR(7),PK,NOT NULL ; CHECK (org_id ~ '^ORG-[0-9]{3}$'),,à compléter,à compléter,Identifiant du service,technique
+organisations,org_name,VARCHAR(200),,NOT NULL,,à compléter,à compléter,Nom,technique
+organisations,service_type,VARCHAR(30),,NOT NULL,"Oncology, Psychological, Legal, Fertility, Financial, Peer support, Prosthesis & wigs, Transport, CNAM assistance",à compléter,AT-032,Type de service,technique
+organisations,governorate,CHAR(5),,NOT NULL,"TN-11, TN-12, TN-13, TN-14, TN-21, TN-22, TN-23, TN-31, TN-32, TN-33, TN-34, TN-41, TN-42, TN-43, TN-51, TN-52, TN-53, TN-61, TN-71, TN-72, TN-73, TN-81, TN-82, TN-83",à compléter,à compléter,Gouvernorat (ISO 3166-2:TN),technique
+organisations,contact_phone,VARCHAR(20),,,,à compléter,à compléter,Téléphone de l'organisation,technique
+organisations,address,TEXT,,,,à compléter,à compléter,Adresse,technique
+organisations,cost,VARCHAR(20),,,"Free, Covered by CNAM, Paid, Unknown",à compléter,à compléter,Coût,technique
+organisations,verified_date,DATE,,NOT NULL,,à compléter,à compléter,Dernière vérification,technique
+organisations,verification_method,VARCHAR(25),,,"Phone call, Site visit, Partner confirmation",à compléter,à compléter,Mode de vérification,technique
+organisation_languages,org_id,VARCHAR(7),"PK (1/2), FK → organisations.org_id",NOT NULL ; ON DELETE CASCADE,,à compléter,à compléter,Service concerné,technique
+organisation_languages,language,VARCHAR(10),PK (2/2),NOT NULL,"Darija, French, MSA",à compléter,à compléter,Une langue par ligne,technique
+health_profiles,user_pid,UUID,"PK, FK → users.user_pid",NOT NULL ; ON DELETE CASCADE,,à compléter,à compléter,"Utilisatrice, une seule fiche santé chacune",pseudonyme
+health_profiles,cancer_type,VARCHAR(25),,,"Breast, Cervical, Other, Prefer not to say",à compléter,à compléter,Type de cancer,santé
+health_profiles,care_phase,VARCHAR(30),,,"Awaiting diagnosis, Newly diagnosed, In active treatment, Post-treatment follow-up, Recurrence, Survivorship, Prefer not to say",à compléter,AT-007,Étape du parcours,santé
+health_profiles,diagnosis_period_band,VARCHAR(10),,,"<1 yr, 1–2 yrs, 3–5 yrs, >5 yrs",à compléter,à compléter,Ancienneté du diagnostic,santé
+health_profiles,diagnosis_year,SMALLINT,,CHECK (diagnosis_year >= 1950),,à compléter,à compléter,"Année du diagnostic, au plus l'année en cours (trigger)",santé
+health_profiles,facility_type,VARCHAR(20),,,"Public hospital, Private clinic, Abroad, Prefer not to say",à compléter,à compléter,Structure de prise en charge,santé
+health_profiles,fertility_info_interest,BOOLEAN,,,,à compléter,à compléter,Souhaite des informations sur la fertilité,santé
+health_profiles,health_consent_version,VARCHAR(10),,NOT NULL,,à compléter,à compléter,Version du consentement santé accepté,technique
+health_profiles,updated_at,TIMESTAMPTZ,,NOT NULL ; DEFAULT now(),,à compléter,à compléter,Dernière mise à jour,technique
+health_profile_treatments,user_pid,UUID,"PK (1/2), FK → health_profiles.user_pid",NOT NULL ; ON DELETE CASCADE,,à compléter,à compléter,Fiche santé concernée,pseudonyme
+health_profile_treatments,treatment_type,VARCHAR(20),PK (2/2),NOT NULL,"Surgery, Reconstruction, Chemotherapy, Radiotherapy, Hormone therapy, Targeted therapy, Immunotherapy, Prefer not to say",à compléter,à compléter,Un traitement par ligne,santé
+health_checkins,checkin_id,UUID,PK,NOT NULL ; DEFAULT gen_random_uuid(),,à compléter,à compléter,Identifiant du bilan,technique
+health_checkins,user_pid,UUID,FK → users.user_pid,NOT NULL ; ON DELETE CASCADE,,à compléter,à compléter,Utilisatrice concernée,pseudonyme
+health_checkins,checkin_date,DATE,,NOT NULL,,à compléter,à compléter,Date du bilan,santé
+checkin_side_effects,checkin_id,UUID,"PK (1/2), FK → health_checkins.checkin_id",NOT NULL ; ON DELETE CASCADE,,à compléter,à compléter,Bilan concerné,technique
+checkin_side_effects,side_effect,VARCHAR(25),PK (2/2),NOT NULL,"Fatigue, Nausea, Pain, Hair loss, Lymphedema, Neuropathy, Hot flashes, Sleep problems, Anxiety, Low mood, Other",à compléter,AT-073,Un effet secondaire par ligne,santé
+chat_sessions,session_id,UUID,PK,NOT NULL,,à compléter,à compléter,Identifiant de la conversation,technique
+chat_sessions,user_pid,UUID,FK → users.user_pid,NOT NULL ; ON DELETE CASCADE,,à compléter,à compléter,Utilisatrice,pseudonyme
+chat_sessions,channel,VARCHAR(10),,NOT NULL,"App, Web, WhatsApp, Voice",à compléter,à compléter,Canal utilisé,pseudonyme
+chat_sessions,started_at,TIMESTAMPTZ,,NOT NULL ; CHECK (ended_at >= started_at),,à compléter,à compléter,Début de la conversation (UTC),pseudonyme
+chat_sessions,ended_at,TIMESTAMPTZ,,CHECK (ended_at >= started_at),,à compléter,à compléter,Fin de la conversation (UTC),pseudonyme
+messages,message_id,UUID,PK,NOT NULL,,à compléter,à compléter,Identifiant du message,technique
+messages,session_id,UUID,FK → chat_sessions.session_id,NOT NULL ; ON DELETE CASCADE,,à compléter,à compléter,Conversation,technique
+messages,content_id,VARCHAR(7),FK → kb_items.content_id,ON DELETE SET NULL,,à compléter,à compléter,Fiche validée utilisée pour la réponse,technique
+messages,sender_role,VARCHAR(15),,NOT NULL,"User, AI, Human reviewer",à compléter,à compléter,Auteur du message,technique
+messages,message_timestamp,TIMESTAMPTZ,,NOT NULL,,à compléter,à compléter,Horodatage (UTC),pseudonyme
+messages,message_text,TEXT,,NOT NULL,,à compléter,à compléter,"Contenu du message, texte libre pouvant parler de santé",santé
+messages,detected_language,VARCHAR(10),,,"Darija, French, MSA, Mixed",à compléter,à compléter,Langue détectée,pseudonyme
+messages,topic_tag,VARCHAR(50),,,,à compléter,à compléter,"Sujet du message, liste à fixer (Q-08)",santé
+messages,distress_flag,BOOLEAN,,NOT NULL ; DEFAULT false,,à compléter,à compléter,Détresse détectée,santé
+messages,rephrase_flag,BOOLEAN,,NOT NULL ; DEFAULT false,,à compléter,à compléter,Question reformulée,technique
+messages,error_flag,BOOLEAN,,NOT NULL ; DEFAULT false,,à compléter,à compléter,Échec ou délai dépassé,technique
+messages,response_latency_ms,INTEGER,,CHECK (response_latency_ms >= 0),,à compléter,à compléter,Temps de réponse en millisecondes,technique
+messages,kb_version,VARCHAR(12),,CHECK (kb_version ~ '^KB-[0-9]{8}$'),,à compléter,à compléter,Version de la base de contenus (KB-AAAAMMJJ),technique
+messages,user_feedback,SMALLINT,,CHECK (user_feedback >= 1 AND user_feedback <= 5),,à compléter,à compléter,Note de l'utilisatrice,pseudonyme
+safety_events,event_id,UUID,PK,NOT NULL,,à compléter,à compléter,Identifiant de l'événement,technique
+safety_events,user_pid,UUID,FK → users.user_pid,ON DELETE SET NULL,,à compléter,à compléter,"Utilisatrice, vidé à la suppression du compte",pseudonyme
+safety_events,session_id,UUID,FK → chat_sessions.session_id,ON DELETE SET NULL,,à compléter,à compléter,Conversation déclencheuse,technique
+safety_events,reviewer_id,VARCHAR(10),FK → staff.staff_id,ON DELETE RESTRICT,,à compléter,à compléter,Référent qui traite l'événement,technique
+safety_events,org_id,VARCHAR(7),FK → organisations.org_id,ON DELETE SET NULL,,à compléter,à compléter,Service vers lequel elle a été orientée,technique
+safety_events,trigger_type,VARCHAR(30),,NOT NULL,"Keyword match, Self-harm mention, Medical emergency, User request for human, Repeated distress, Reviewer flag, Other",à compléter,AT-022,Origine de l'alerte,santé
+safety_events,severity,VARCHAR(10),,NOT NULL,"Low, Medium, High, Critical",à compléter,à compléter,Gravité,santé
+safety_events,action_taken,VARCHAR(20),,,"Resource shared, Human contacted, Referral, None needed",à compléter,à compléter,Action menée,santé
+safety_events,event_status,VARCHAR(12),,NOT NULL ; DEFAULT 'Open',"Open, In progress, Resolved, Closed",à compléter,à compléter,Statut du traitement,technique
+safety_events,flagged_at,TIMESTAMPTZ,,NOT NULL ; DEFAULT now() ; CHECK (resolved_at >= flagged_at),,à compléter,à compléter,Date de l'alerte (UTC),technique
+safety_events,resolved_at,TIMESTAMPTZ,,CHECK (resolved_at >= flagged_at),,à compléter,à compléter,"Date de résolution (UTC), remplie par un trigger",technique
+safety_events,referral_outcome,VARCHAR(10),,,"Contacted, Attended, Declined, Unknown, N/A",à compléter,à compléter,Suite de l'orientation,santé
+game_modules,module_id,VARCHAR(5),PK,NOT NULL ; CHECK (module_id ~ '^GM-[0-9]{2}$'),,à compléter,à compléter,Identifiant du module,technique
+game_modules,title,VARCHAR(200),,NOT NULL,,à compléter,à compléter,Titre,technique
+game_modules,topic,VARCHAR(50),,NOT NULL,,à compléter,à compléter,Sujet,technique
+game_modules,active,BOOLEAN,,NOT NULL ; DEFAULT true,,à compléter,à compléter,Module proposé,technique
+game_attempts,attempt_id,UUID,PK,NOT NULL,,à compléter,à compléter,Identifiant de la tentative,technique
+game_attempts,user_pid,UUID,FK → users.user_pid,"NOT NULL ; UNIQUE (user_pid, module_id, attempt_number) ; ON DELETE CASCADE",,à compléter,à compléter,Utilisatrice,pseudonyme
+game_attempts,module_id,VARCHAR(5),FK → game_modules.module_id,"NOT NULL ; UNIQUE (user_pid, module_id, attempt_number) ; ON DELETE RESTRICT",,à compléter,à compléter,Module,technique
+game_attempts,attempt_number,SMALLINT,,"NOT NULL ; UNIQUE (user_pid, module_id, attempt_number) ; CHECK (attempt_number >= 1)",,à compléter,à compléter,Numéro de la tentative,pseudonyme
+game_attempts,pre_score,SMALLINT,,CHECK (pre_score >= 0 AND pre_score <= 100),,à compléter,à compléter,Score avant le module,pseudonyme
+game_attempts,quiz_score,SMALLINT,,CHECK (quiz_score >= 0 AND quiz_score <= 100),,à compléter,à compléter,Score au quiz,pseudonyme
+game_attempts,completion_status,VARCHAR(10),,NOT NULL ; CHECK (completion_status <> 'Completed' OR completed_at IS NOT NULL),"Started, Completed",à compléter,à compléter,Statut,pseudonyme
+game_attempts,completed_at,TIMESTAMPTZ,,CHECK (completion_status <> 'Completed' OR completed_at IS NOT NULL),,à compléter,à compléter,"Date de fin (UTC), obligatoire si terminée",pseudonyme
+survey_responses,response_id,UUID,PK,NOT NULL,,à compléter,à compléter,Identifiant de la réponse,technique
+survey_responses,user_pid,UUID,FK → users.user_pid,NOT NULL ; ON DELETE CASCADE,,à compléter,à compléter,Répondante,pseudonyme
+survey_responses,consent_id,VARCHAR(8),FK → consents.consent_id,NOT NULL ; ON DELETE RESTRICT,,à compléter,à compléter,Consentement à l'enquête (Survey),technique
+survey_responses,survey_wave,VARCHAR(5),,NOT NULL ; CHECK (survey_wave ~ '^W[0-9]+$'),,à compléter,à compléter,Vague d'enquête,technique
+survey_responses,survey_date,DATE,,NOT NULL,,à compléter,à compléter,Date de réponse,pseudonyme
+survey_responses,time_since_diagnosis_band,VARCHAR(10),,,"<1 yr, 1–2 yrs, 3–5 yrs, >5 yrs",à compléter,à compléter,Ancienneté du diagnostic,santé
+survey_responses,quality_of_life_score,"NUMERIC(5,2)",,,,à compléter,à compléter,"Score de qualité de vie, outil à fixer (Q-09)",santé
+survey_responses,chifaa_satisfaction,SMALLINT,,CHECK (chifaa_satisfaction >= 1 AND chifaa_satisfaction <= 5),,à compléter,à compléter,Satisfaction,pseudonyme
+survey_responses,open_comments,TEXT,,,,à compléter,à compléter,Commentaire libre pouvant parler de santé,santé
+survey_unmet_needs,response_id,UUID,"PK (1/2), FK → survey_responses.response_id",NOT NULL ; ON DELETE CASCADE,,à compléter,à compléter,Réponse concernée,technique
+survey_unmet_needs,need,VARCHAR(15),PK (2/2),NOT NULL,"Information, Emotional, Financial, Legal, Fertility, Practical, Other",à compléter,à compléter,Un besoin non couvert par ligne,santé
+survey_support_sources,response_id,UUID,"PK (1/2), FK → survey_responses.response_id",NOT NULL ; ON DELETE CASCADE,,à compléter,à compléter,Réponse concernée,technique
+survey_support_sources,source,VARCHAR(15),PK (2/2),NOT NULL,"Family, Peers, Association, Clinician, Online, CHIFAA",à compléter,à compléter,Une source de soutien par ligne,pseudonyme
+data_requests,request_id,VARCHAR(7),PK,"NOT NULL ; DEFAULT ('REQ-' || lpad((nextval('request_seq')), 3, '0')) ; CHECK (request_id ~ '^REQ-[0-9]{3}$')",,à compléter,à compléter,Identifiant de la demande,technique
+data_requests,user_pid,UUID,FK → users.user_pid,ON DELETE SET NULL,,à compléter,à compléter,"Demandeuse, vidé à la suppression du compte",pseudonyme
+data_requests,handled_by,VARCHAR(10),FK → staff.staff_id,ON DELETE RESTRICT,,à compléter,à compléter,Personne qui traite la demande,technique
+data_requests,record_type,VARCHAR(25),,NOT NULL,"Access request, Rectification, Deletion request, Consent withdrawal, Incident / breach",à compléter,à compléter,Type de demande ou incident,pseudonyme
+data_requests,received_at,DATE,,NOT NULL ; DEFAULT CURRENT_DATE ; CHECK (closed_at >= received_at),,à compléter,à compléter,Date de réception,pseudonyme
+data_requests,closed_at,DATE,,CHECK (closed_at >= received_at),,à compléter,à compléter,Date de clôture,pseudonyme
+data_requests,outcome,TEXT,,,,à compléter,à compléter,Suite donnée,pseudonyme
+data_requests,inpdp_notified,BOOLEAN,,NOT NULL ; DEFAULT false,,à compléter,à compléter,INPDP notifiée (incidents),technique
+access_log,log_id,UUID,PK,NOT NULL ; DEFAULT gen_random_uuid(),,à compléter,à compléter,Identifiant de l'entrée,technique
+access_log,staff_id,VARCHAR(10),FK → staff.staff_id,NOT NULL ; ON DELETE RESTRICT,,à compléter,à compléter,Personne qui a accédé,technique
+access_log,table_name,VARCHAR(50),,NOT NULL,,à compléter,à compléter,Table consultée,technique
+access_log,record_ref,VARCHAR(50),,NOT NULL,,à compléter,à compléter,Référence pseudonyme de l'enregistrement,pseudonyme
+access_log,action,VARCHAR(10),,NOT NULL,"Read, Export, Edit, Delete",à compléter,à compléter,Action,technique
+access_log,purpose,VARCHAR(20),,NOT NULL,"Safety follow-up, Support, Analysis, Maintenance, Audit, Other",à compléter,à compléter,Motif,technique
+access_log,accessed_at,TIMESTAMPTZ,,NOT NULL ; DEFAULT now(),,à compléter,à compléter,Date et heure (UTC),technique
