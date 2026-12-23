@@ -1,0 +1,2445 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CHIFAA API",
+    "description": "API de l'application CHIFAA et de son back-office. Données fictives uniquement. Aucune route ne pose de diagnostic ni n'indique de posologie.",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Développement local"
+    }
+  ],
+  "security": [
+    {
+      "jeton": []
+    }
+  ],
+  "paths": {
+    "/api/v1/staff/safety-events/{eventId}": {
+      "get": {
+        "tags": [
+          "B3 - File de sécurité"
+        ],
+        "summary": "Ouvre un événement avec sa conversation (accès journalisé)",
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SafetyEventDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "B3 - File de sécurité"
+        ],
+        "summary": "Suivi : statut, action menée, orientation",
+        "description": "Passer à Resolved ou Closed exige une action menée ; la date de résolution est posée par la base.",
+        "operationId": "update",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Update"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SafetyEvent"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/organisations/{orgId}": {
+      "put": {
+        "tags": [
+          "B4 - Gestion de l'annuaire"
+        ],
+        "summary": "Modifie un service et le marque vérifié aujourd'hui",
+        "operationId": "update_1",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganisationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Organisation"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/kb/{contentId}": {
+      "get": {
+        "tags": [
+          "B2 - Validation des contenus"
+        ],
+        "operationId": "get_1",
+        "parameters": [
+          {
+            "name": "contentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/KbItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "B2 - Validation des contenus"
+        ],
+        "summary": "Modifie un brouillon ; refusé par la base pour une fiche approuvée ou retirée",
+        "operationId": "update_2",
+        "parameters": [
+          {
+            "name": "contentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Draft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/KbItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/data-requests/{requestId}/close": {
+      "put": {
+        "tags": [
+          "B5 / B6 / B7 - Données, journal et tableau de bord"
+        ],
+        "summary": "Clôt une demande avec la suite donnée",
+        "operationId": "close",
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Closing"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataRequest"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/accounts/{staffId}/active": {
+      "put": {
+        "tags": [
+          "B5 / B6 / B7 - Données, journal et tableau de bord"
+        ],
+        "summary": "Active ou désactive un compte ; un compte n'est jamais supprimé",
+        "operationId": "setActive",
+        "parameters": [
+          {
+            "name": "staffId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Activation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/me/profile": {
+      "get": {
+        "tags": [
+          "M2 / M7 - Profil et mes données"
+        ],
+        "summary": "Mon profil (tranche d'âge, gouvernorat, langue)",
+        "operationId": "profile",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "M2 / M7 - Profil et mes données"
+        ],
+        "summary": "Modifie mon profil ; les listes sont vérifiées par la base",
+        "operationId": "updateProfile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/health/profile": {
+      "get": {
+        "tags": [
+          "M3 - Espace santé"
+        ],
+        "summary": "Mon parcours de soins (consentement santé requis)",
+        "operationId": "profile_1",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthProfile"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "M3 - Espace santé"
+        ],
+        "summary": "Crée ou remplace mon parcours de soins",
+        "operationId": "saveProfile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HealthProfile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthProfile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/chat/messages/{messageId}/feedback": {
+      "put": {
+        "tags": [
+          "M5 - Compagnon conversationnel"
+        ],
+        "summary": "Note de 1 à 5 sur une réponse du compagnon",
+        "operationId": "feedback",
+        "parameters": [
+          {
+            "name": "messageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Feedback"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/staff/safety-events/{eventId}/assign": {
+      "post": {
+        "tags": [
+          "B3 - File de sécurité"
+        ],
+        "summary": "Prend en charge l'événement (attribution au référent connecté)",
+        "operationId": "assign",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SafetyEvent"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/organisations": {
+      "post": {
+        "tags": [
+          "B4 - Gestion de l'annuaire"
+        ],
+        "summary": "Ajoute un service ; vérifié aujourd'hui par la méthode indiquée",
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganisationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Organisation"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/organisations/{orgId}/verify": {
+      "post": {
+        "tags": [
+          "B4 - Gestion de l'annuaire"
+        ],
+        "summary": "Confirme qu'un service est toujours valable (date de vérification = aujourd'hui)",
+        "operationId": "verify",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Verification"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Organisation"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/kb": {
+      "get": {
+        "tags": [
+          "B2 - Validation des contenus"
+        ],
+        "summary": "Toutes les fiches, filtrées par statut (Draft, Clinically approved, Retired)",
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KbItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "B2 - Validation des contenus"
+        ],
+        "summary": "Crée une fiche en brouillon (version v1.0, marquée fictive)",
+        "operationId": "create_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Draft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/KbItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/kb/{contentId}/versions": {
+      "post": {
+        "tags": [
+          "B2 - Validation des contenus"
+        ],
+        "summary": "Crée une nouvelle version en brouillon (v1.0 devient v1.1)",
+        "operationId": "newVersion",
+        "parameters": [
+          {
+            "name": "contentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/KbItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/kb/{contentId}/review": {
+      "post": {
+        "tags": [
+          "B2 - Validation des contenus"
+        ],
+        "summary": "Relecture clinique : approuve un brouillon ou retire une fiche",
+        "description": "La date de revue et le code du relecteur sont enregistrés. Approuver une nouvelle version retire celle qu'elle remplace.",
+        "operationId": "review",
+        "parameters": [
+          {
+            "name": "contentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Review"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/KbItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/data-requests/{requestId}/execute-deletion": {
+      "post": {
+        "tags": [
+          "B5 / B6 / B7 - Données, journal et tableau de bord"
+        ],
+        "summary": "Exécute une demande de suppression : le compte et ses données sont effacés",
+        "description": "Consentements, alertes et demandes restent comme preuves, sans lien vers la personne.",
+        "operationId": "executeDeletion",
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataRequest"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/auth/login": {
+      "post": {
+        "tags": [
+          "B1 - Authentification de l'équipe"
+        ],
+        "summary": "Connexion d'un membre de l'équipe",
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffLoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/health/checkins": {
+      "get": {
+        "tags": [
+          "M3 - Espace santé"
+        ],
+        "summary": "Historique de mes bilans, du plus récent au plus ancien",
+        "operationId": "checkins",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Checkin"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "M3 - Espace santé"
+        ],
+        "summary": "Ajoute un bilan ; une liste vide signifie « aucun effet ressenti »",
+        "operationId": "addCheckin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewCheckin"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Checkin"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/deletion-request": {
+      "post": {
+        "tags": [
+          "M2 / M7 - Profil et mes données"
+        ],
+        "summary": "Demande la suppression de mon compte",
+        "description": "La demande est traitée dans le back-office par le responsable des données.",
+        "operationId": "requestDeletion",
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionRequest"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/consents/{purpose}": {
+      "post": {
+        "tags": [
+          "M2 / M7 - Profil et mes données"
+        ],
+        "summary": "Donne un consentement (service, health ou survey)",
+        "operationId": "give",
+        "parameters": [
+          {
+            "name": "purpose",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "M2 / M7 - Profil et mes données"
+        ],
+        "summary": "Retire un consentement ; l'historique est conservé",
+        "operationId": "withdraw",
+        "parameters": [
+          {
+            "name": "purpose",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/chat/sessions": {
+      "get": {
+        "tags": [
+          "M5 - Compagnon conversationnel"
+        ],
+        "summary": "Mes conversations, de la plus récente à la plus ancienne",
+        "operationId": "sessions",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Session"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "M5 - Compagnon conversationnel"
+        ],
+        "summary": "Commence une conversation",
+        "operationId": "start",
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/chat/sessions/{sessionId}/messages": {
+      "get": {
+        "tags": [
+          "M5 - Compagnon conversationnel"
+        ],
+        "summary": "Messages d'une de mes conversations",
+        "operationId": "messages",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Message"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "M5 - Compagnon conversationnel"
+        ],
+        "summary": "Envoie un message et reçoit la réponse du compagnon",
+        "description": "Un message de détresse affiche les ressources d'aide et crée un événement de sécurité.",
+        "operationId": "send",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewMessage"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/chat/sessions/{sessionId}/end": {
+      "post": {
+        "tags": [
+          "M5 - Compagnon conversationnel"
+        ],
+        "summary": "Termine une conversation",
+        "operationId": "end",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "tags": [
+          "M1 - Inscription et connexion"
+        ],
+        "summary": "Crée le compte, l'identité chiffrée et les consentements, ou rien",
+        "operationId": "register",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/otp": {
+      "post": {
+        "tags": [
+          "M1 - Inscription et connexion"
+        ],
+        "summary": "Envoie un code de connexion (SMS simulé)",
+        "description": "Même réponse que le numéro ait un compte ou non.",
+        "operationId": "requestCode",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OtpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "M1 - Inscription et connexion"
+        ],
+        "summary": "Connexion d'une utilisatrice avec le code reçu",
+        "operationId": "login_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/safety-events": {
+      "get": {
+        "tags": [
+          "B3 - File de sécurité"
+        ],
+        "summary": "File triée par gravité puis par ancienneté ; délai de résolution calculé",
+        "operationId": "queue",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SafetyEvent"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/organisations/stale": {
+      "get": {
+        "tags": [
+          "B4 - Gestion de l'annuaire"
+        ],
+        "summary": "Alerte : services non vérifiés depuis plus de 12 mois",
+        "operationId": "stale",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Organisation"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/data-requests": {
+      "get": {
+        "tags": [
+          "B5 / B6 / B7 - Données, journal et tableau de bord"
+        ],
+        "summary": "Demandes d'accès, de correction et de suppression ; ouvertes d'abord",
+        "operationId": "requests",
+        "parameters": [
+          {
+            "name": "openOnly",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DataRequest"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/dashboard": {
+      "get": {
+        "tags": [
+          "B5 / B6 / B7 - Données, journal et tableau de bord"
+        ],
+        "summary": "Indicateurs agrégés ; aucun groupe de moins de 5 personnes",
+        "operationId": "dashboard",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Indicator"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/accounts": {
+      "get": {
+        "tags": [
+          "B5 / B6 / B7 - Données, journal et tableau de bord"
+        ],
+        "summary": "Comptes de l'équipe (sans les mots de passe)",
+        "operationId": "accounts",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StaffAccount"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/access-log": {
+      "get": {
+        "tags": [
+          "B5 / B6 / B7 - Données, journal et tableau de bord"
+        ],
+        "summary": "Journal d'accès (lecture seule), du plus récent au plus ancien",
+        "operationId": "accessLog",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AccessLogEntry"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations": {
+      "get": {
+        "tags": [
+          "M6 - Annuaire de services"
+        ],
+        "summary": "Recherche par gouvernorat (TN-xx) et par type de service",
+        "operationId": "list_1",
+        "parameters": [
+          {
+            "name": "governorate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serviceType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Organisation"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{orgId}": {
+      "get": {
+        "tags": [
+          "M6 - Annuaire de services"
+        ],
+        "summary": "Fiche d'un service",
+        "operationId": "get_2",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Organisation"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/export": {
+      "get": {
+        "tags": [
+          "M2 / M7 - Profil et mes données"
+        ],
+        "summary": "Exporte toutes mes données en JSON",
+        "description": "Les données de santé ne sont incluses que si le consentement santé est donné.",
+        "operationId": "export",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/consents": {
+      "get": {
+        "tags": [
+          "M2 / M7 - Profil et mes données"
+        ],
+        "summary": "Mes consentements, du plus récent au plus ancien",
+        "operationId": "consents",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Consent"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kb": {
+      "get": {
+        "tags": [
+          "M4 - Bibliothèque de contenus validés"
+        ],
+        "summary": "Liste des fiches visibles, filtrée par sujet, langue ou mot-clé",
+        "operationId": "list_2",
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KbSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kb/{contentId}": {
+      "get": {
+        "tags": [
+          "M4 - Bibliothèque de contenus validés"
+        ],
+        "summary": "Fiche détaillée : texte, source, date de revue, niveau de preuve",
+        "operationId": "get_3",
+        "parameters": [
+          {
+            "name": "contentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/KbItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kb/topics": {
+      "get": {
+        "tags": [
+          "M4 - Bibliothèque de contenus validés"
+        ],
+        "summary": "Sujets qui ont au moins une fiche visible",
+        "operationId": "topics",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/help-resources": {
+      "get": {
+        "tags": [
+          "M6 - Annuaire de services"
+        ],
+        "summary": "Ressources d'aide en cas de détresse",
+        "description": "Liste fournie par l'équipe CHIFAA (configuration), jamais inventée. Vide tant qu'elle n'est pas reçue.",
+        "operationId": "helpResources",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HelpResource"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Update": {
+        "type": "object",
+        "properties": {
+          "eventStatus": {
+            "type": "string",
+            "minLength": 1
+          },
+          "actionTaken": {
+            "type": "string"
+          },
+          "referralOutcome": {
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string",
+            "maxLength": 7,
+            "minLength": 0
+          },
+          "severity": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventStatus"
+        ]
+      },
+      "SafetyEvent": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reviewerId": {
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "triggerType": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "actionTaken": {
+            "type": "string"
+          },
+          "eventStatus": {
+            "type": "string"
+          },
+          "flaggedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resolvedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "referralOutcome": {
+            "type": "string"
+          },
+          "resolutionDelaySeconds": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "OrganisationInput": {
+        "type": "object",
+        "properties": {
+          "orgName": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "serviceType": {
+            "type": "string",
+            "minLength": 1
+          },
+          "governorate": {
+            "type": "string",
+            "minLength": 1
+          },
+          "contactPhone": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 0
+          },
+          "address": {
+            "type": "string"
+          },
+          "cost": {
+            "type": "string"
+          },
+          "verificationMethod": {
+            "type": "string",
+            "minLength": 1
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "governorate",
+          "languages",
+          "orgName",
+          "serviceType",
+          "verificationMethod"
+        ]
+      },
+      "Organisation": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string"
+          },
+          "orgName": {
+            "type": "string"
+          },
+          "serviceType": {
+            "type": "string"
+          },
+          "governorate": {
+            "type": "string"
+          },
+          "contactPhone": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "cost": {
+            "type": "string"
+          },
+          "verifiedDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "verificationMethod": {
+            "type": "string"
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Draft": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "topic": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0
+          },
+          "language": {
+            "type": "string",
+            "minLength": 1
+          },
+          "contentText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceType": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceReference": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidenceLevel": {
+            "type": "string"
+          },
+          "localApplicability": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contentText",
+          "language",
+          "sourceReference",
+          "sourceType",
+          "title",
+          "topic"
+        ]
+      },
+      "KbItem": {
+        "type": "object",
+        "properties": {
+          "contentId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "contentText": {
+            "type": "string"
+          },
+          "sourceType": {
+            "type": "string"
+          },
+          "sourceReference": {
+            "type": "string"
+          },
+          "evidenceLevel": {
+            "type": "string"
+          },
+          "localApplicability": {
+            "type": "string"
+          },
+          "contentVersion": {
+            "type": "string"
+          },
+          "approvalStatus": {
+            "type": "string"
+          },
+          "clinicalReviewer": {
+            "type": "string"
+          },
+          "reviewDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "expiryDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "supersededBy": {
+            "type": "string"
+          },
+          "isFictional": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Closing": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
+          },
+          "inpdpNotified": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "DataRequest": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "userPid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "handledBy": {
+            "type": "string"
+          },
+          "recordType": {
+            "type": "string"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date"
+          },
+          "closedAt": {
+            "type": "string",
+            "format": "date"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "inpdpNotified": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Activation": {
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "active"
+        ]
+      },
+      "ProfileUpdate": {
+        "type": "object",
+        "properties": {
+          "ageBand": {
+            "type": "string",
+            "minLength": 1
+          },
+          "governorate": {
+            "type": "string",
+            "minLength": 1
+          },
+          "preferredLanguage": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "ageBand",
+          "governorate",
+          "preferredLanguage"
+        ]
+      },
+      "Profile": {
+        "type": "object",
+        "properties": {
+          "ageBand": {
+            "type": "string"
+          },
+          "governorate": {
+            "type": "string"
+          },
+          "preferredLanguage": {
+            "type": "string"
+          },
+          "accessChannel": {
+            "type": "string"
+          },
+          "registrationDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "lastActiveDate": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "HealthProfile": {
+        "type": "object",
+        "properties": {
+          "cancerType": {
+            "type": "string"
+          },
+          "carePhase": {
+            "type": "string"
+          },
+          "diagnosisPeriodBand": {
+            "type": "string"
+          },
+          "diagnosisYear": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 2100,
+            "minimum": 1950
+          },
+          "facilityType": {
+            "type": "string"
+          },
+          "fertilityInfoInterest": {
+            "type": "boolean"
+          },
+          "treatmentTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 0
+          },
+          "healthConsentVersion": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Feedback": {
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 5,
+            "minimum": 1
+          }
+        },
+        "required": [
+          "rating"
+        ]
+      },
+      "Verification": {
+        "type": "object",
+        "properties": {
+          "verificationMethod": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "verificationMethod"
+        ]
+      },
+      "Review": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "RETIRE"
+            ]
+          },
+          "expiryDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "StaffLoginRequest": {
+        "type": "object",
+        "properties": {
+          "login": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "login",
+          "password"
+        ]
+      },
+      "Token": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "tokenType": {
+            "type": "string"
+          },
+          "expiresIn": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "role": {
+            "type": "string"
+          }
+        }
+      },
+      "NewCheckin": {
+        "type": "object",
+        "properties": {
+          "checkinDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "sideEffects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 11,
+            "minItems": 0
+          }
+        },
+        "required": [
+          "checkinDate",
+          "sideEffects"
+        ]
+      },
+      "Checkin": {
+        "type": "object",
+        "properties": {
+          "checkinId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "checkinDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "sideEffects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DeletionRequest": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "NewMessage": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "Answer": {
+        "type": "object",
+        "properties": {
+          "reply": {
+            "$ref": "#/components/schemas/Reply"
+          },
+          "helpResources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HelpResource"
+            }
+          },
+          "medicalNotice": {
+            "type": "string"
+          }
+        }
+      },
+      "HelpResource": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          }
+        }
+      },
+      "Reply": {
+        "type": "object",
+        "properties": {
+          "userMessageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "replyMessageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "text": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ANSWER",
+              "NO_MATCH",
+              "MEDICAL_LIMIT",
+              "DISTRESS"
+            ]
+          },
+          "detectedLanguage": {
+            "type": "string"
+          },
+          "contentId": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "suggestDirectory": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Consents": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "boolean"
+          },
+          "health": {
+            "type": "boolean"
+          },
+          "survey": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "health",
+          "service",
+          "survey"
+        ]
+      },
+      "RegisterRequest": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\+[0-9]{8,15}$"
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[0-9]{6}$"
+          },
+          "displayName": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0
+          },
+          "ageBand": {
+            "type": "string",
+            "minLength": 1
+          },
+          "governorate": {
+            "type": "string",
+            "minLength": 1
+          },
+          "preferredLanguage": {
+            "type": "string",
+            "minLength": 1
+          },
+          "adult": {
+            "type": "boolean"
+          },
+          "consents": {
+            "$ref": "#/components/schemas/Consents"
+          }
+        },
+        "required": [
+          "adult",
+          "ageBand",
+          "code",
+          "consents",
+          "governorate",
+          "phone",
+          "preferredLanguage"
+        ]
+      },
+      "OtpRequest": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\+[0-9]{8,15}$"
+          }
+        },
+        "required": [
+          "phone"
+        ]
+      },
+      "OtpResponse": {
+        "type": "object",
+        "properties": {
+          "expiresIn": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "demoCode": {
+            "type": "string"
+          }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\+[0-9]{8,15}$"
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[0-9]{6}$"
+          }
+        },
+        "required": [
+          "code",
+          "phone"
+        ]
+      },
+      "SafetyEventDetail": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "$ref": "#/components/schemas/SafetyEvent"
+          },
+          "conversation": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TriggerMessage"
+            }
+          }
+        }
+      },
+      "TriggerMessage": {
+        "type": "object",
+        "properties": {
+          "messageTimestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "senderRole": {
+            "type": "string"
+          },
+          "messageText": {
+            "type": "string"
+          },
+          "distressFlag": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Indicator": {
+        "type": "object",
+        "properties": {
+          "indicator": {
+            "type": "string"
+          },
+          "groupLabel": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          }
+        }
+      },
+      "StaffAccount": {
+        "type": "object",
+        "properties": {
+          "staffId": {
+            "type": "string"
+          },
+          "login": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "mfaEnabled": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AccessLogEntry": {
+        "type": "object",
+        "properties": {
+          "logId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "staffId": {
+            "type": "string"
+          },
+          "tableName": {
+            "type": "string"
+          },
+          "recordRef": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "accessedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Consent": {
+        "type": "object",
+        "properties": {
+          "consentId": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "givenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "withdrawnAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "captureMethod": {
+            "type": "string"
+          }
+        }
+      },
+      "KbSummary": {
+        "type": "object",
+        "properties": {
+          "contentId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "evidenceLevel": {
+            "type": "string"
+          },
+          "reviewDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "isFictional": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Message": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "senderRole": {
+            "type": "string"
+          },
+          "messageTimestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "messageText": {
+            "type": "string"
+          },
+          "detectedLanguage": {
+            "type": "string"
+          },
+          "topicTag": {
+            "type": "string"
+          },
+          "contentId": {
+            "type": "string"
+          },
+          "distressFlag": {
+            "type": "boolean"
+          },
+          "userFeedback": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "jeton": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

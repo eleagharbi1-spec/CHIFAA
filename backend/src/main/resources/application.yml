@@ -1,0 +1,67 @@
+# Configuration de l'API CHIFAA.
+# AUCUN SECRET ICI : ils viennent des variables d'environnement (voir backend/.env.example).
+server:
+  port: ${API_PORT:8080}
+  error:
+    include-message: never
+
+spring:
+  application:
+    name: chifaa-api
+  datasource:
+    # Compte rattaché au rôle chifaa_app, jamais le compte administrateur.
+    url: jdbc:postgresql://${DB_HOST:127.0.0.1}:${DB_PORT:5432}/${DB_NAME:chifaa}
+    username: ${DB_USER:chifaa_api}
+    password: ${DB_PASSWORD}
+  jackson:
+    default-property-inclusion: non_null
+
+chifaa:
+  # Clé pgcrypto partagée avec la base (32 caractères minimum). Jamais en base, jamais dans Git.
+  encryption-key: ${APP_ENCRYPTION_KEY}
+  jwt:
+    # Clé HMAC des jetons (32 caractères minimum), différente de la clé de chiffrement.
+    secret: ${JWT_SECRET}
+    user-ttl: ${JWT_USER_TTL:PT1H}
+    staff-ttl: ${JWT_STAFF_TTL:PT30M}
+  otp:
+    ttl: PT5M
+    max-attempts: 5
+    # Le SMS est simulé : le code est renvoyé dans la réponse. Toujours false hors démonstration.
+    expose-code: ${OTP_EXPOSE_CODE:false}
+  consent-version: v0.1
+  chat:
+    # PROVISOIRE : la liste officielle est fournie par l'encadrant (cahier des charges, M5).
+    # Remplacer ces mots-clés dès réception. Comparaison sans accents ni majuscules.
+    distress-keywords:
+      - suicide
+      - me suicider
+      - en finir
+      - mourir
+      - plus envie de vivre
+      - me faire du mal
+      - انتحار
+      - نموت
+      - نقتل روحي
+      - ما عادش نحب نعيش
+    # Questions de diagnostic ou de posologie : réponse type qui oriente vers l'équipe soignante.
+    medical-keywords:
+      - dose
+      - dosage
+      - posologie
+      - combien de mg
+      - mg
+      - comprime
+      - est ce que j ai un cancer
+      - diagnostic
+      - mon resultat
+      - جرعة
+      - دواء قداش
+      - عندي سرطان
+    # Ressources d'aide FOURNIES PAR L'ÉQUIPE CHIFAA. Ne rien inventer : laisser vide
+    # tant que la liste officielle n'est pas reçue. Format : "Nom|+216XXXXXXXX".
+    help-resources: []
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
